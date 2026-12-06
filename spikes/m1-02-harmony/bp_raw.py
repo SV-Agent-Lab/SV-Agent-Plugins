@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """basic-pitch 在人声分轨上的原样输出（多声部）—— 挑八度（pick_octave）拿它当第二个裁判：同一时刻听到了哪几个音高。
-用他们（SynthVCopilot）pi-audio 里的 extract_notes，和《傍晚》那份（basic_pitch_raw_newstem.json）同一个做法。
+直接调 basic-pitch（Spotify，Apache-2.0）的 predict：音符事件 (起, 止, 音高, 强度, 弯音) → [{pitch, start, end, velocity}]，
+起止取到毫秒、强度 × 127 取整、按起点排（12-06：以前借 SynthVCopilot pi-audio 的同一个包装，换成直接调，输出逐个一样）。
 低优先级 + 限制 TensorFlow 线程（09-30 创作者说过「好卡啊」）；已有就不写。
 
-    E:/sv-agent-data/envs/pi-audio/Scripts/python.exe bp_raw.py <人声.wav> <输出.json> [线程数，默认 4]
+    <装了 basic-pitch 的 python> bp_raw.py <人声.wav> <输出.json> [线程数，默认 4]
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import json
 import os
@@ -14,6 +16,16 @@ import pathlib
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
+
+
+def extract_notes(path: str) -> list[dict]:
+    from basic_pitch.inference import predict
+    with contextlib.redirect_stdout(sys.stderr):          # basic-pitch 往 stdout 打进度
+        _, _, events = predict(path)
+    notes = [{"pitch": int(p), "start": round(float(s), 3), "end": round(float(e), 3), "velocity": int(a * 127)}
+             for (s, e, p, a, _bends) in events]
+    notes.sort(key=lambda n: n["start"])
+    return notes
 
 
 def main(src: str, dst: str, threads: str = "4") -> int:
@@ -28,10 +40,7 @@ def main(src: str, dst: str, threads: str = "4") -> int:
     os.environ["TF_NUM_INTRAOP_THREADS"] = threads
     os.environ["TF_NUM_INTEROP_THREADS"] = "1"
     os.environ["OMP_NUM_THREADS"] = threads
-    sys.path.insert(0, "E:/逆向学习/synthvcopilot/pi-agent/components/pi-audio")
-    import pi_audio                                               # noqa: E402  他们的模块
-    notes = pi_audio.extract_notes(src)
-    keep = [{"pitch": int(n["pitch"]), "start": float(n["start"]), "end": float(n["end"]), "velocity": int(n["velocity"])} for n in notes]
+    keep = extract_notes(src)
     pathlib.Path(dst).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(dst).write_text(json.dumps(keep, ensure_ascii=False), encoding="utf-8")
     print(f"basic-pitch 原样输出 {len(keep)} 个音 → {dst}")
