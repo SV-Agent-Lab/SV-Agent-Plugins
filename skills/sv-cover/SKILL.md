@@ -16,8 +16,8 @@ license: Apache-2.0
 python "${CLAUDE_PLUGIN_ROOT}/worker/run.py" doctor
 ```
 
-- **「sv-cover 翻唱扒谱」不是 ✓**：把缺的项和后面的「→ 怎么装」原样告诉用户，然后停。不要自己去下模型、装环境。
-- **还没有本机配置**：先跑 `doctor --init`，生成 `~/.sv-agent/config.json`，请用户照里面的说明填路径。
+- **「sv-cover 翻唱扒谱」不是 ✓**：把缺的项原样告诉用户，然后改用 `sv-setup` skill 一键安装（先给他看计划，他点头才装）。不要自己去别处下模型、装环境。
+- **还没有本机配置**：同样用 `sv-setup`，它会装好环境并写好 `~/.sv-agent/config.json`。
 - **声库模板**：用户要先在 SV 里用这个声库存一个 .svp，再跑：
   ```
   python "${CLAUDE_PLUGIN_ROOT}/worker/run.py" voice_template --name 星尘 --from <那个.svp> --write-config
