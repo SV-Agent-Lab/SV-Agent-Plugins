@@ -29,7 +29,7 @@ LINKS = {
     "basic-pitch": "Python ≤ 3.11 的环境里 pip install basic-pitch：https://github.com/spotify/basic-pitch",
     "ffmpeg": "https://ffmpeg.org/download.html（Windows：winget install Gyan.FFmpeg）",
     "yt-dlp": "pip install yt-dlp（只有给链接让它下原曲时才要）",
-    "node": "Node.js ≥ 22：https://nodejs.org",
+    "node": "Node.js ≥ 22：https://nodejs.org（或者跑 python setup/install.py --yes --only node,npm 装便携版）",
     "chrome": "Google Chrome（渲染 PV 用本机的 Chrome）",
     "fonts": "开源字体（OFL），下到 fonts_dir：\n"
              "        https://github.com/google/fonts/raw/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf\n"
@@ -125,7 +125,7 @@ def check(cfg: dict) -> Report:
     ok, out = run([cfg.get("yt_dlp") or "yt-dlp", "--version"])
     R.add("yt-dlp（可选）", ok, out.splitlines()[0] if ok and out else "（只有给链接下原曲时才要）", LINKS["yt-dlp"])
     # 曲绘 PV
-    ok, out = run(["node", "--version"])
+    ok, out = run([cfg.get("node") or "node", "--version"])
     major = int(out.lstrip("v").split(".")[0]) if ok and out.startswith("v") else 0
     R.add("Node.js", major >= 22, out or "没装", LINKS["node"])
     nm = REPO / "mv" / "node_modules"
@@ -175,7 +175,9 @@ def main() -> int:
             print(f"生成了 {sv_config.USER_FILE} —— 照里面的说明改成你电脑上的路径，再跑一次 doctor.py")
             return 0
     if a.npm:
-        npm = shutil.which("npm") or shutil.which("npm.cmd")
+        node = sv_config.get("node")
+        cand = pathlib.Path(node).parent / ("npm.cmd" if platform.system() == "Windows" else "npm") if node else None
+        npm = str(cand) if cand and cand.exists() else shutil.which("npm") or shutil.which("npm.cmd")
         if not npm:
             print("找不到 npm：先装 Node.js（" + LINKS["node"] + "）")
             return 1

@@ -220,7 +220,8 @@ def main() -> int:
     mid = lines[len(lines) // 2]
     ts = [3.0, (lines[0]["start"] + lines[0]["end"]) / 2, (mid["start"] + mid["end"]) / 2, (lines[-1]["start"] + lines[-1]["end"]) / 2,
           min(lines[-1]["end"] + 4, len(x) / sr - 0.5)]
-    run(["node", "scripts/render.ts", "stills", "--song", mvd, "--t", ",".join(f"{t:.2f}" for t in ts)], cwd=REPO / "mv", env=env)
+    node = CFG.get("node") or "node"                         # 安装程序装的便携版 Node 写在配置里
+    run([node, "scripts/render.ts", "stills", "--song", mvd, "--t", ",".join(f"{t:.2f}" for t in ts)], cwd=REPO / "mv", env=env)
     stills = [mvd / "out" / "stills" / f"f_{t:07.2f}.png" for t in ts]
     print("静帧（先看字压不压人、念白 / 署名对不对）：\n" + "\n".join(f"  {p}" for p in stills))
     if a.stage == "stills":
@@ -232,7 +233,7 @@ def main() -> int:
         vno += 1
     silent = mvd / "out" / f"画面_v{vno:02d}_无声.mp4"
     print(f"渲染（{len(x) / sr:.0f} 秒的歌大约要 {len(x) / sr * 3.6 / 60:.0f} 分钟）…", flush=True)
-    log = run(["node", "scripts/render.ts", "video", "--song", mvd, "--noaudio", "--crf", "20", "--preset", "medium", "--tune", "animation", "--out", silent],
+    log = run([node, "scripts/render.ts", "video", "--song", mvd, "--noaudio", "--crf", "20", "--preset", "medium", "--tune", "animation", "--out", silent],
               cwd=REPO / "mv", env=env)
     (mvd / "out" / f"render_v{vno:02d}.log").write_text(log[-20000:], encoding="utf-8")
 
