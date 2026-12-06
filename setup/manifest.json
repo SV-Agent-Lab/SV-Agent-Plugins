@@ -1,0 +1,41 @@
+{
+  "_说明": "一键安装要下的东西：每一项都锁了版本、写了官方校验码（GitHub 发布页的 digest、Hugging Face 的 LFS sha256、nodejs.org 的 SHASUMS256），下完逐个核对，对不上就停。{root} = 安装目录，{v2m} = Vocal2Midi 的目录。",
+  "vocal2midi": {
+    "repo": "https://github.com/Xiantaidu/Vocal2Midi.git",
+    "commit": "839155c8a27a2555870d58fb0b9e8108e72fc206",
+    "license": "Apache-2.0"
+  },
+  "envs": {
+    "tools": {"python": "3.13", "requirements": "requirements-tools.txt", "check": ["numpy", "scipy", "soundfile", "librosa", "mido", "pypinyin", "PIL", "matplotlib", "cv2", "onnxruntime"]},
+    "separator": {"python": "3.11", "requirements": "requirements-separator.txt", "torch": ["torch==2.14.0", "torchvision==0.29.0"], "cuda_index": "https://download.pytorch.org/whl/cu130", "cpu_index": "https://download.pytorch.org/whl/cpu", "min_cuda": 13.0, "check": ["audio_separator", "torch", "soundfile", "scipy"]},
+    "vocal2midi": {"python": "3.11", "requirements": "requirements-vocal2midi.txt", "extra": ["requirements-ja.txt"], "check": ["onnxruntime", "librosa", "mido", "fugashi", "unidic_lite"]},
+    "basic-pitch": {"python": "3.11", "requirements": "requirements-basic-pitch.txt", "check": ["basic_pitch"]}
+  },
+  "downloads": [
+    {"id": "game", "what": "GAME 切音模型（openvpi，MIT）", "url": "https://github.com/openvpi/GAME/releases/download/v1.0.3/GAME-1.0.3-medium-onnx.zip",
+     "size": 179775226, "sha256": "5b7a21e64c6310efac399f5d12838fffa70565be162436b5a4a65f290721e7d8", "unzip": "{v2m}/models", "done": "{v2m}/models/GAME-1.0.3-medium-onnx/segmenter.onnx"},
+    {"id": "hubertfa", "what": "HubertFA 按字对齐模型（wolfgitpr）", "url": "https://github.com/wolfgitpr/HubertFA/releases/download/v0.0.7/1218_hfa_model_new_dict.zip",
+     "size": 256589553, "sha256": "48bd6dbcc293e47cc6cbcc556baf575e3d91d61d0ac88ddeccd6098f8f346fa2", "unzip": "{v2m}/models", "done": "{v2m}/models/1218_hfa_model_new_dict/model.onnx"},
+    {"id": "qwen-asr-backend", "what": "Qwen3-ASR 听写（编码器）", "url": "https://huggingface.co/xian-taidu/Qwen3-ASR-1.7B-DML/resolve/ba77390c544ce36b6736d95a1c25adcf4651566c/qwen3_asr_encoder_backend.fp16.onnx",
+     "size": 611548981, "sha256": "dce32f4d7f7679b5a9e7359d881a3d57763cd91dd1023a3dcbab15f64d59d325", "file": "{v2m}/models/Qwen3-ASR-1.7B-dml/qwen3_asr_encoder_backend.fp16.onnx"},
+    {"id": "qwen-asr-frontend", "what": "Qwen3-ASR 听写（前端）", "url": "https://huggingface.co/xian-taidu/Qwen3-ASR-1.7B-DML/resolve/ba77390c544ce36b6736d95a1c25adcf4651566c/qwen3_asr_encoder_frontend.fp16.onnx",
+     "size": 27112576, "sha256": "ac8deb4e34e6d0cc4b4aec164d8a848c1de3fc9e2b4dc8e81243ba8c18666ce3", "file": "{v2m}/models/Qwen3-ASR-1.7B-dml/qwen3_asr_encoder_frontend.fp16.onnx"},
+    {"id": "qwen-asr-llm", "what": "Qwen3-ASR 听写（解码器，最大的一个）", "url": "https://huggingface.co/xian-taidu/Qwen3-ASR-1.7B-DML/resolve/ba77390c544ce36b6736d95a1c25adcf4651566c/qwen3_asr_llm.f16.gguf",
+     "size": 4069674560, "sha256": "0e1c4916952c169d3198fd078b1e92acf173b2863017e657c03dd01d63164d01", "file": "{v2m}/models/Qwen3-ASR-1.7B-dml/qwen3_asr_llm.f16.gguf"},
+    {"id": "qwen-asr-readme", "what": "Qwen3-ASR 说明", "url": "https://huggingface.co/xian-taidu/Qwen3-ASR-1.7B-DML/resolve/ba77390c544ce36b6736d95a1c25adcf4651566c/README.md",
+     "size": 21, "sha256": "3e0e15fa0c5cc81675bd69af8eb469d128a725c1a7bfc71f03b7877b7b650567", "file": "{v2m}/models/Qwen3-ASR-1.7B-dml/README.md"},
+    {"id": "llama-dll", "what": "llama.cpp b9174 Vulkan 版 DLL（Vocal2Midi 的解码器只认 2026-01 到 05 之间的版本）", "url": "https://github.com/ggml-org/llama.cpp/releases/download/b9174/llama-b9174-bin-win-vulkan-x64.zip",
+     "size": 32652377, "sha256": "120b9c822f1c55e7e6f05d77743ebfb53a8c622fa8d34fc57847fdb9f628cb7a", "unzip_dlls": "{v2m}/inference/qwen3asr_dml/bin", "done": "{v2m}/inference/qwen3asr_dml/bin/llama.dll"},
+    {"id": "anime-seg", "what": "曲绘抠图模型（skytnt/anime-seg，Apache-2.0）", "url": "https://huggingface.co/skytnt/anime-seg/resolve/493cb60893f47441b26ec4fb9a306bce9e342982/isnetis.onnx",
+     "size": 176069933, "sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99", "file": "{root}/models/anime-seg/isnetis.onnx"},
+    {"id": "font-kuaile", "what": "站酷快乐体（OFL）", "url": "https://raw.githubusercontent.com/google/fonts/a606d6f3181c62b792c8c1463d309c6a8abb8a12/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
+     "size": 1514968, "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d", "file": "{root}/fonts/ZCOOLKuaiLe-Regular.ttf"},
+    {"id": "font-mashanzheng", "what": "马善政毛笔楷书（OFL）", "url": "https://raw.githubusercontent.com/google/fonts/406197b91ff39a93061c2c2eeaee67ddf2ae1f0d/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+     "size": 5857936, "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb", "file": "{root}/fonts/MaShanZheng-Regular.ttf"},
+    {"id": "ffmpeg", "what": "ffmpeg 9.1（Gyan essentials；本机已经有 ffmpeg 就跳过）", "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+     "size": 119467219, "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd", "unzip": "{root}/tools", "done": "{root}/tools/ffmpeg-9.1-essentials_build/bin/ffmpeg.exe", "if_missing": "ffmpeg"},
+    {"id": "node", "what": "Node.js 24.19.0 便携版（本机已经有 Node ≥ 22 就跳过）", "url": "https://nodejs.org/dist/v24.19.0/node-v24.19.0-win-x64.zip",
+     "size": 37304352, "sha256": "57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73", "unzip": "{root}/tools", "done": "{root}/tools/node-v24.19.0-win-x64/node.exe", "if_missing": "node"}
+  ],
+  "separation_models": ["vocals_mel_band_roformer.ckpt", "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt"]
+}

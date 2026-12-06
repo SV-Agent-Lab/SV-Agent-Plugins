@@ -1,0 +1,3 @@
+# 日语歌词读音（装进 Vocal2Midi 环境；Vocal2Midi 要的 pyopenjtalk 在 Windows 上没有现成的包）
+fugashi==1.5.2
+unidic-lite==1.0.8
