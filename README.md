@@ -26,14 +26,21 @@
 /plugin install sv-agent@sv-agent-lab
 ```
 
-然后配本机环境。这一步花时间：要装几个模型环境，只用装一次。
+然后一键装环境和模型。在 Claude Code 里说「装一下」就行（`sv-setup` skill 会先给你看计划，你点头才装）。也可以自己跑：
 
 ```
-python "<插件目录>/worker/run.py" doctor --init     # 生成 ~/.sv-agent/config.json，照里面的说明填路径
-python "<插件目录>/worker/run.py" doctor            # 逐项检查，缺什么、去哪装都会写出来
+python "<插件目录>/setup/install.py" --plan                        # 先看要下什么、多大、放哪
+python "<插件目录>/setup/install.py" --yes --signature 你的署名      # 装到 ~/.sv-agent（--root 换地方）
 ```
 
-装好以后直接用中文说要做什么，Claude 会自己选对应的 skill。插件目录在 `~/.claude/plugins/cache/` 下面；装好后在 Claude Code 里问一句「sv-agent 插件装在哪」也行。
+- **装什么**：四个 Python 环境（用 uv 建、版本锁死）、Vocal2Midi 和它的模型、分离模型、字体、抠图模型；没有 ffmpeg、Node 的话装便携版；最后写好本机配置、跑体检。
+- **多大多久**：一共约 11 GB，20–60 分钟，看网速。
+- **安全**：每个下载都核对官方校验码；断了再跑会接着下；已有的东西不覆盖。
+- **电脑上没有 Python**：用 `powershell -ExecutionPolicy Bypass -File "<插件目录>/setup/install.ps1" -Yes`。它会先下 uv，再用 uv 自带的 Python 跑同一个安装程序。
+
+装完只剩一步要你自己来：在 SV 里用你的声库存一个 .svp，再跑 `python "<插件目录>/worker/run.py" voice_template --name 星尘 --from <那个.svp> --write-config`。
+
+之后直接用中文说要做什么，Claude 会自己选对应的 skill。插件目录在 `~/.claude/plugins/cache/` 下面，也可以在 Claude Code 里问一句「sv-agent 插件装在哪」。
 
 ### 要的东西
 
