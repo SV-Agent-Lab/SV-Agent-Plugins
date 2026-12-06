@@ -1,4 +1,4 @@
-SV-Agent
+SV-Agent-Plugins
 Copyright 2026 Yichen Zou
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,16 +17,25 @@ limitations under the License.
 THIRD-PARTY COMPONENTS
 --------------------------------------------------------------------------
 
-v2 is a rewrite from scratch. No third-party code is vendored here.
+SV-Agent-Plugins was split out of SV-Agent (github.com/SV-Agent-Lab/SV-Agent)
+with its history. Vendored third-party code:
 
-The following proprietary software is obtained and licensed by the end
-user and is NOT distributed in this repository:
+1. mv/: the video engine is adapted from pdoom-video by Giacomo Magnanini
+   (MIT License, see mv/LICENSE-pdoom-video.txt).
 
-1. Synthesizer V Studio, its voice databases and acoustic models (Dreamtonics)
-2. FL Studio and its bundled instruments (Image-Line)
-3. Microsoft GS Wavetable Synth sound set (gm.dls, shipped with Windows).
-   Read in place from C:\Windows\System32\drivers for draft piano
-   previews only. Never copied into this repository.
+Installed by the user (npm, from mv/package-lock.json), NOT vendored here:
+  three (MIT), opentype.js (MIT), vite (MIT), ws (MIT), playwright-core (Apache-2.0)
 
-The v1 codebase and its third-party notices are preserved at tag
-`v1-archive`.
+Installed / downloaded by the user, NOT distributed in this repository:
+  - Synthesizer V Studio, its voice databases and acoustic models (Dreamtonics)
+  - audio-separator (MIT) and its separation models (each model has its own
+    license; they are downloaded on first use by audio-separator)
+  - Vocal2Midi (Apache-2.0, github.com/Xiantaidu/Vocal2Midi) and its models
+  - basic-pitch (Apache-2.0, Spotify)
+  - anime-seg isnetis.onnx (Apache-2.0, skytnt/anime-seg)
+  - ffmpeg, Node.js, Google Chrome, yt-dlp
+  - Fonts: ZCOOL KuaiLe, Ma Shan Zheng (SIL Open Font License); system Kai fonts
+
+This project is not affiliated with or endorsed by Dreamtonics, Bilibili,
+or any voice provider. Voice names (e.g. Stardust / 星尘, Haiyi / 海伊) are
+used only to refer to voice databases the user has licensed.

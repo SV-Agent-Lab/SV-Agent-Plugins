@@ -1,0 +1,66 @@
+# SV-Agent-Plugins
+
+**虚拟歌手（Synthesizer V）翻唱的 Claude Code 插件**：给一首歌，出一个带歌词、对好拍子的 SV 工程；你在 SV 里改完，它帮你查削顶、拆轨、加和声，再出一个能直接投 B 站的曲绘 PV。
+
+*Claude Code plugin for Synthesizer V covers: song audio + lyrics → a timed, lyric-aligned .svp; post-edit clipping check, side tracks, octave harmony; a Bilibili-ready lyric PV from one illustration.*
+
+作者用这一套翻唱并投稿了十几首：星尘、海伊，单人、对唱、带念白和回声的都有，每首都是在 SV 里改一遍就发。整套 agent（个人创作工作台）在 [SV-Agent-Lab/SV-Agent](https://github.com/SV-Agent-Lab/SV-Agent)；这个仓库只放可以单独装的工具和 skill。
+
+## 四个 skill
+
+| skill | 你说 | 它做 |
+|---|---|---|
+| **sv-cover** 翻唱扒谱 | 「翻唱这首 + 链接 / 音频，用星尘」 | 分离人声 → 扒主旋律 → 按你给的歌词修字 → 挑八度 → 对拍子 → 出 `rNN\<歌名>_扒谱_rNN.svp`，带伴奏轨和原唱参考轨；跑完核对拍子、歌词、八度，把要你听的地方列出来 |
+| **sv-after-edit** 改完以后 | 「已导出」「加和声，副歌段」「回声单独一轨」「按角色拆」 | 查导出削顶，出「所有轨一起降 N dB」的新版；副歌八度和声；念白、回声搬到弱轨；对唱按角色拆成每个声库一条轨 |
+| **sv-pv** 曲绘 PV | 「做 PV」「发布 bilibili」 | 一张 16:9 曲绘 + 混音 → 楷体逐字字幕的 1080p60 小文件（约 20 MB）、两张封面、投稿信息草稿 |
+| **sv-spectro** 语谱图对节拍 | 「字长 / 吐字 / 节拍不对」「用语谱图看」 | 一小节一张语谱图，对着原唱逐字改字长、吐字位置；回声单独一轨 |
+
+每个工具都**只写新文件**：一版一个 `rNN\` 文件夹，交给你的版本不覆盖，你改过的不动。
+
+## 安装
+
+在 Claude Code 里：
+
+```
+/plugin marketplace add SV-Agent-Lab/SV-Agent-Plugins
+/plugin install sv-agent@sv-agent-lab
+```
+
+然后配本机环境。这一步花时间：要装几个模型环境，只用装一次。
+
+```
+python "<插件目录>/worker/run.py" doctor --init     # 生成 ~/.sv-agent/config.json，照里面的说明填路径
+python "<插件目录>/worker/run.py" doctor            # 逐项检查，缺什么、去哪装都会写出来
+```
+
+装好以后直接用中文说要做什么，Claude 会自己选对应的 skill。插件目录在 `~/.claude/plugins/cache/` 下面；装好后在 Claude Code 里问一句「sv-agent 插件装在哪」也行。
+
+### 要的东西
+
+| | 哪个 skill 要 | 说明 |
+|---|---|---|
+| Synthesizer V Studio 2 + 你的声库 | 全部 | 你自己的授权；工具只读写 .svp 工程文件 |
+| [audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | sv-cover | 分人声 / 伴奏 / 主唱；有显卡快很多；两个模型第一次用时自动下载，约 1.7 GB |
+| [Vocal2Midi](https://github.com/Xiantaidu/Vocal2Midi) | sv-cover、sv-pv | 扒主旋律 + 听写歌词；我们测过的是 839155c |
+| [basic-pitch](https://github.com/spotify/basic-pitch) | sv-cover | 挑八度的第二个裁判；要 Python ≤ 3.11 的环境 |
+| ffmpeg | sv-cover、sv-pv | |
+| Node.js ≥ 22 + Google Chrome | sv-pv | 渲染 PV；Node 依赖用 `doctor --npm` 装 |
+| 字体：站酷快乐体、马善政（OFL）+ 系统楷体 | sv-pv | `doctor` 里有下载地址 |
+| [anime-seg](https://huggingface.co/skytnt/anime-seg) isnetis.onnx | sv-pv | 曲绘抠图 |
+| 声库模板 | sv-cover | 在 SV 里用你的声库存一个 .svp，再跑 `run.py voice_template --name 星尘 --from <那个.svp> --write-config` |
+
+只在 **Windows 10 / 11** 上实际跑过；macOS / Linux 没测。
+
+## 不用 Claude Code 也能用
+
+所有工具都是命令行：`python worker/run.py <工具> …`。工具有 `doctor`、`new_project`、`cover`、`export_check`、`side_track`、`harmony`、`pv`、`spectro`、`voice_template`。每个工具文件开头都写了用法和例子。
+
+## 版权和投稿
+
+- **原曲授权**：翻唱别人的歌，发布前要确认授权，这件事由你自己决定。原曲只用来在本地扒谱；从视频网站下载要遵守那个平台的规则。
+- **AI 声明**：人声是合成的，曲绘如果是 AI 画的，投稿时选「含AI生成内容」。
+- **无关联**：本项目和 Dreamtonics、Bilibili、各声库厂商没有关系。
+
+## 许可证
+
+Apache-2.0，见 [LICENSE](LICENSE)。第三方组件见 [NOTICE](NOTICE)。
