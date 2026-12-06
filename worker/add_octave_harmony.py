@@ -107,7 +107,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 def lyric_lines(svp_path: pathlib.Path, lyrics: pathlib.Path) -> list[dict]:
     """每句歌词唱的起止（秒）：用做字幕那套代码（lyric_timing.py，vocal2midi 环境）把工程里的音对回歌词。"""
     import subprocess, tempfile
-    cfg = json.loads((HERE / "cover_config.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(HERE))
+    import sv_config
+    cfg = sv_config.load()
     with tempfile.TemporaryDirectory() as td:
         out = pathlib.Path(td) / "逐字时间.json"
         log = pathlib.Path(td) / "lyric_timing.log"

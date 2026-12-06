@@ -212,7 +212,7 @@ def main() -> int:
             fd.mkdir(exist_ok=True)
             for f in need:
                 if not pathlib.Path(f).is_file():
-                    raise SystemExit(f"找不到字体 {f}（cover_config.json 的 fonts_dir）")
+                    raise SystemExit(f"找不到字体 {f}（本机配置的 fonts_dir）")
                 shutil.copy2(f, fd / pathlib.Path(f).name)
             fontsdir = "_fonts"
     mp4 = out / f"{a.name}.mp4"

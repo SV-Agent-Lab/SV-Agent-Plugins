@@ -26,7 +26,9 @@ import soundfile as sf
 from scipy import signal
 
 sys.stdout.reconfigure(encoding="utf-8")
-MODELS = pathlib.Path("E:/sv-agent-data/models/separation")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "worker"))
+import sv_config  # noqa: E402
+MODELS = pathlib.Path(sv_config.get("separation_models_dir") or pathlib.Path.home() / ".sv-agent" / "models" / "separation")
 VOCAL_MODEL = "vocals_mel_band_roformer.ckpt"
 KARAOKE_MODEL = "mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt"
 

@@ -1,12 +1,22 @@
 // SV-Agent（10-03）：照 pdoom-video 的 vite 配置改。歌曲数据和字体都在仓库外：
 //   /song/*  → MV_SONG_DIR（那首歌的 MV 文件夹：audio.wav、lyrics.json、audio.json；第三方的歌、歌词不进仓库）
-//   /fonts/* → MV_FONT_DIR（默认 E:/sv-agent-data/fonts；字体文件不进仓库）
+//   /fonts/* → MV_FONT_DIR（默认：本机配置的 fonts_dir，没有就 ~/.sv-agent/fonts；字体文件不进仓库）
 // MV_NO_HMR=1：不热更新（导出途中改了文件也不能让页面重载）
 import { defineConfig, normalizePath, type Plugin } from 'vite';
 import path from 'node:path';
+import os from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+/** 本机配置里的 fonts_dir（和 worker/sv_config.py 同一个找法） */
+function configFontDir(): string | undefined {
+  const cands = [process.env.SV_AGENT_CONFIG, path.join(os.homedir(), '.sv-agent', 'config.json'), path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'worker', 'cover_config.json')];
+  const hit = cands.find((p) => p && existsSync(p));
+  try { return hit ? JSON.parse(readFileSync(hit, 'utf8')).fonts_dir : undefined; } catch { return undefined; }
+}
 
 const songDir = process.env.MV_SONG_DIR ? path.resolve(process.env.MV_SONG_DIR) : '';
-const fontDir = path.resolve(process.env.MV_FONT_DIR ?? 'E:/sv-agent-data/fonts');
+const fontDir = path.resolve(process.env.MV_FONT_DIR ?? configFontDir() ?? path.join(os.homedir(), '.sv-agent', 'fonts'));
 const mounts: [string, string][] = [['/song/', songDir], ['/fonts/', fontDir]];
 
 function outsideAssets(): Plugin {

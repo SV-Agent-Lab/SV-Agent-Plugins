@@ -170,7 +170,7 @@ def main() -> int:
     ap.add_argument("audio")
     ap.add_argument("name")
     ap.add_argument("--image", action="append", required=True)
-    ap.add_argument("--drafts", default="G:/JianyingPro Drafts")
+    ap.add_argument("--drafts", default=None, help="剪映草稿文件夹（不给：本机配置的 jianying_drafts）")
     ap.add_argument("--title")
     ap.add_argument("--credit")
     ap.add_argument("--start", type=float, default=0.0)
@@ -181,7 +181,13 @@ def main() -> int:
     if not a.name.startswith("SV-Agent_"):
         raise SystemExit("草稿名要以 SV-Agent_ 开头（创作者 10-01：只新建自己的、不碰他已有的）")
     timing = json.loads(pathlib.Path(a.timing).read_text(encoding="utf-8"))
-    folder = draft.DraftFolder(a.drafts)
+    drafts = a.drafts
+    if not drafts:
+        import sv_config
+        drafts = sv_config.load().get("jianying_drafts")
+    if not drafts:
+        raise SystemExit("不知道剪映的草稿文件夹：用 --drafts 指，或者写进本机配置的 jianying_drafts")
+    folder = draft.DraftFolder(drafts)
     if folder.has_draft(a.name):
         raise SystemExit(f"剪映草稿文件夹里已经有「{a.name}」了 —— 不覆盖，换个版本号")
     script, info = build(timing, a.audio, a.image, a.title, a.credit, a.start, a.duration, fx=a.fx, side=a.side)

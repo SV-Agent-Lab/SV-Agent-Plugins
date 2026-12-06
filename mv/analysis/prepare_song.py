@@ -152,7 +152,7 @@ def sections(lines: list[dict], downs: list[float], duration: float, bar_s: floa
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--project", required=True, help="这首歌的项目文件夹（E:\\sv-agent-workspace\\<歌名>）")
+    ap.add_argument("--project", required=True, help="这首歌的项目文件夹（<工作区>\\<歌名>）")
     ap.add_argument("--svp", required=True, help="和成品混音对应的那份 SV 工程")
     ap.add_argument("--mix", required=True, help="创作者从 SV 导出的成品混音")
     ap.add_argument("--lyrics", help="默认 <项目>\\素材\\歌词_要唱的字.txt")
@@ -165,7 +165,8 @@ def main() -> int:
     proj = pathlib.Path(a.project)
     out = proj / "MV"
     out.mkdir(exist_ok=True)
-    cfg = json.loads((WORKER / "cover_config.json").read_text(encoding="utf-8"))
+    import sv_config
+    cfg = sv_config.load()
     lyrics_txt = pathlib.Path(a.lyrics or proj / "素材" / "歌词_要唱的字.txt")
     tm_path = pathlib.Path(a.tempo_map or proj / "拍子" / "tempo_map.json")
     vocal = pathlib.Path(a.vocal or proj / "分离" / "主唱_缺的段用整条人声补.wav")

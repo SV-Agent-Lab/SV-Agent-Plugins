@@ -26,7 +26,9 @@ import sys
 import time
 
 sys.stdout.reconfigure(encoding="utf-8")
-V2M = pathlib.Path("E:/sv-agent-data/tools/Vocal2Midi")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "worker"))
+import sv_config  # noqa: E402
+V2M = pathlib.Path(sv_config.load()["vocal2midi_dir"])
 sys.path.insert(0, str(V2M))
 
 

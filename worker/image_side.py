@@ -16,9 +16,11 @@ VIDEO_EXT = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".avi"}
 
 
 def first_frame(video: str) -> str:
-    """视频的第一帧存成临时 PNG（用 cover_config.json 里的 ffmpeg）。"""
-    import json, pathlib, subprocess, tempfile
-    ff = json.loads((pathlib.Path(__file__).resolve().parent / "cover_config.json").read_text(encoding="utf-8"))["ffmpeg"]
+    """视频的第一帧存成临时 PNG（用本机配置里的 ffmpeg）。"""
+    import pathlib, subprocess, sys, tempfile
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import sv_config
+    ff = sv_config.load()["ffmpeg"]
     out = pathlib.Path(tempfile.mkdtemp()) / "第一帧.png"
     subprocess.run([ff, "-hide_banner", "-v", "error", "-y", "-i", video, "-frames:v", "1", str(out)], check=True)
     return str(out)

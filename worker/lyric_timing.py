@@ -24,7 +24,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 SPIKES = HERE.parent / "spikes"
 for sub in ("m1-01-voice-to-midi", "m1-03-lyrics"):
     sys.path.insert(0, str(SPIKES / sub))
-sys.path.insert(0, "E:/sv-agent-data/tools/Vocal2Midi")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sv_config  # noqa: E402
+sys.path.insert(0, sv_config.load()["vocal2midi_dir"])
 import compare_notes as C  # noqa: E402
 import lyric_align as A  # noqa: E402
 

@@ -13,10 +13,13 @@ UniDic 的 pron 和 OpenJTalk 的 pron 是同一类东西（发音形：助词�
 from __future__ import annotations
 
 import os
+import pathlib
 import sys
 import types
 
-DEFAULT_SITE = "G:/miniconda/envs/tts-indextts2/Lib/site-packages"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "worker"))
+import sv_config  # noqa: E402
+DEFAULT_SITE = sv_config.get("ja_g2p_site") or ""
 # unidic-lite 和 OpenJTalk 读法不一样、唱的时候一定是后者的（10-01 自检抓到：私 → ワタクシ）
 SUNG = {"私": "ワタシ"}
 _tagger = None

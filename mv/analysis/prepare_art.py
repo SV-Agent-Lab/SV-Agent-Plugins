@@ -22,7 +22,9 @@ import cv2
 import numpy as np
 
 sys.stdout.reconfigure(encoding="utf-8")
-MODEL = r"E:\sv-agent-data\models\anime-seg\isnetis.onnx"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "worker"))
+import sv_config  # noqa: E402
+MODEL = sv_config.get("anime_seg_model") or str(pathlib.Path.home() / ".sv-agent" / "models" / "anime-seg" / "isnetis.onnx")
 MAXSIDE = 2560
 
 

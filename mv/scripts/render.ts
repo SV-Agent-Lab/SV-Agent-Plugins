@@ -8,12 +8,12 @@
 //     --samples N：每帧取 N 个子帧平均（运动模糊 + 时间抗锯齿）；auto：每帧自己定（4、12、36、108、324）
 //     --scale N：按 1920x1080 的 N 倍画（--scale 2 = 3840x2160）
 //     --query k=v：附加页面参数（journal 认 cover=1：封面模式，不画歌词条和页眉、写大标题）
-// --song 也可以用环境变量 MV_SONG_DIR；ffmpeg 默认用 worker/cover_config.json 里那个（--ffmpeg 或 MV_FFMPEG 可以换）。
+// --song 也可以用环境变量 MV_SONG_DIR；ffmpeg 默认用本机配置里那个（SV_AGENT_CONFIG → ~/.sv-agent/config.json → worker/cover_config.json，和 worker/sv_config.py 一样；--ffmpeg 或 MV_FFMPEG 可以换）。
 // 每次自己起一个不热更新的 vite（除非 --url 指定一个已经开着的）；跑的时候把自己、ffmpeg、Chrome 调成「低于正常」。
 import { chromium, type Page } from 'playwright-core';
 import { WebSocketServer } from 'ws';
 import { spawn, execFile } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,10 +35,19 @@ const SAMPLES = opt('samples', '1') === 'auto'
 const hist = (h: Record<string, number>) => Object.entries(h).sort((a, b) => +a[0] - +b[0]).map(([k, v]) => `${k}:${v}`).join(' ');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+
+/** 本机配置在哪（和 worker/sv_config.py 同一个找法）：SV_AGENT_CONFIG → ~/.sv-agent/config.json → worker/cover_config.json */
+function svConfigPath(): string {
+  const cands = [process.env.SV_AGENT_CONFIG, path.join(os.homedir(), '.sv-agent', 'config.json'), path.join(REPO, 'worker', 'cover_config.json')];
+  const hit = cands.find((p) => p && existsSync(p));
+  if (!hit) throw new Error('没有本机配置：先跑 python worker/doctor.py --init');
+  return hit;
+}
+
 function ffmpegPath(): string {
   const o = opt('ffmpeg') ?? process.env.MV_FFMPEG;
   if (o) return o;
-  const cfg = JSON.parse(readFileSync(path.join(REPO, 'worker', 'cover_config.json'), 'utf8'));
+  const cfg = JSON.parse(readFileSync(svConfigPath(), 'utf8'));
   return cfg.ffmpeg;
 }
 

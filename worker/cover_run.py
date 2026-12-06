@@ -20,7 +20,7 @@ r"""Cover Skill 的 Python Worker（v3 阶段 3，2026-10-01）：一首歌 → 
   不走按拼音修字和中文定的规矩；声库用 SV 的跨语种（轨和每个音都设成那种语言）
 
     python cover_run.py <项目文件夹> --round rNN --source <链接 | 本地音频 | 已有> [--lyrics <歌词原文.txt>] [--voice 星尘]
-                        [--language auto|zh|en|ja] [--config cover_config.json]
+                        [--language auto|zh|en|ja] [--config 本机配置.json]
 """
 from __future__ import annotations
 
@@ -36,6 +36,8 @@ import time
 import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import sv_config  # noqa: E402  本机配置（环境变量 → ~/.sv-agent/config.json）
 KARAOKE_TAIL = "(Vocals)_mel_band_roformer_karaoke_aufr33_viperx_sdr_10.wav"
 
 
@@ -520,11 +522,13 @@ def main() -> int:
     ap.add_argument("--octave-verify", default="list", choices=["fix", "list", "off"],
                     help="挑八度 / 重复段改过的八度拿原唱 pyin 再验：fix = 原唱不支持就改回；list = 只在说明里列（默认）；off = 不验")
     ap.add_argument("--prefs-used", default="", help="这一版用了记忆里的哪条偏好（sv-cover 插件传，一句话，写进 说明.md）")
-    ap.add_argument("--config", default=str(HERE / "cover_config.json"))
+    ap.add_argument("--config", default=None, help="本机配置（不给：SV_AGENT_CONFIG → ~/.sv-agent/config.json，见 sv_config.py）")
     a = ap.parse_args()
     low_priority()
     sys.stdout.reconfigure(encoding="utf-8")
-    cfg = json.loads(pathlib.Path(a.config).read_text(encoding="utf-8"))
+    if a.config:
+        os.environ["SV_AGENT_CONFIG"] = a.config
+    cfg = sv_config.load()
     project = pathlib.Path(a.project).resolve()
     if not (project / "sv-project.json").exists():
         print(f"{project} 不是项目（没有 sv-project.json）")

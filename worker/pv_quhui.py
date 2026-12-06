@@ -35,15 +35,16 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-CFG = json.loads((HERE / "cover_config.json").read_text(encoding="utf-8"))
 sys.path.insert(0, str(HERE))
+import sv_config  # noqa: E402
+CFG = sv_config.load()
 import export_check as EC  # noqa: E402
 import side_track as ST    # noqa: E402
 
 SKIP_TRACK = re.compile(r"回声|和声|八度|叠唱|参考|原曲")
 LINE_MIN = 0.3            # 对上的字不到这么多的行不出字幕
 TARGET_LUFS, LIMIT = -10.5, 0.85
-SIGN = "小鳄鱼aligator"
+SIGN = CFG.get("signature") or "（本机配置里写 signature）"
 
 
 def low_priority() -> None:

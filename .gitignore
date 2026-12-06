@@ -75,3 +75,6 @@ dist/
 Thumbs.db
 .claude/
 *.bak
+
+# 本机配置不进仓库（装的人放 ~/.sv-agent/config.json，模板见 config.example.json）
+worker/cover_config.json

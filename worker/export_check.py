@@ -2,7 +2,7 @@
 r"""创作者导出以后查削顶；削顶了就估该降几 dB，出下一版「所有轨一起降 N dB」（12-06 创作者「都选上」）。
 
 以前每首手动做（《花骨朵》《正传颂的未来》《欲泪海》《五重空洞》《白夜梦》《PAON》…… 9 首里 8 次）：
-  1. 找他导出的混音（SV 默认导到工程里写的 renderConfig 位置，也常在 cover_config.json 的 sv_export_dirs 里）
+  1. 找他导出的混音（SV 默认导到工程里写的 renderConfig 位置，也常在本机配置的 sv_export_dirs 里）
   2. 数 |x| ≥ 0.999 的采样；没削顶 → 直接说能用
   3. 削顶了：伴奏轨（工程里没静音的音频轨 × 各自增益）单独的峰值 + 人声（混音 − 伴奏，削顶附近 10 ms 不算、50 ms 里取最大）
      相加 = 保守的真峰值（不管相位，一定 ≥ 实际）→ 降到 0.97 以下要几 dB（取整、最少 3 dB）
@@ -29,7 +29,8 @@ import soundfile as sf
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = pathlib.Path(__file__).resolve().parent
-CFG = json.loads((HERE / "cover_config.json").read_text(encoding="utf-8"))
+import sv_config  # noqa: E402
+CFG = sv_config.load()
 CLIP, TARGET, MIN_DB = 0.999, 0.97, 3
 ROUND = re.compile(r"^r(\d{2,})$")
 
@@ -168,7 +169,7 @@ def apply(proj: pathlib.Path, svp_path: pathlib.Path, db: float, info: dict, mix
 def seal(proj: pathlib.Path, rid: str, note: str) -> None:
     store = CFG.get("artifact_store")
     if not store:
-        print("（cover_config.json 没写 artifact_store：这一版没封版）")
+        print("（本机配置没写 artifact_store：这一版没封版）")
         return
     cli = HERE.parent / "dsh" / "plugins" / "sv-artifact" / "cli.mjs"
     r = subprocess.run(["node", str(cli), "seal", str(proj), rid, note, "--store", store], capture_output=True, text=True, encoding="utf-8")

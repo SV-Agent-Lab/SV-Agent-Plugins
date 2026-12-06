@@ -30,6 +30,8 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import sv_config  # noqa: E402  本机配置（环境变量 → ~/.sv-agent/config.json）
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 VIDEO_EXT = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".avi"}   # 底片也可以是视频（循环铺满；10-02《怪物》）
 AUDIO_EXT = {".wav", ".mp3", ".flac", ".m4a", ".aac", ".ogg"}
@@ -177,13 +179,15 @@ def main() -> int:
     ap.add_argument("--title", default=None)
     ap.add_argument("--credit", default=None)
     ap.add_argument("--fx", default="可爱", help="字幕样式：可爱（默认，创作者 10-02 定）、凌厉、平铺（原来的整行卡拉 OK）、弹跳、发光、浮现、逐字出现、竖排古风（lyric_fx.py）")
-    ap.add_argument("--drafts", default=None, help="剪映的草稿文件夹（插件传；不给用 cover_config.json 的 jianying_drafts）")
+    ap.add_argument("--drafts", default=None, help="剪映的草稿文件夹（插件传；不给用本机配置的 jianying_drafts）")
     ap.add_argument("--side", default="auto", choices=["auto", "left", "right"], help="字放哪边（可爱、凌厉）：auto = 图里空的那一边")
     ap.add_argument("--skip", action="append", default=[], help="不出字幕的词（可以给几次；不分大小写、不管标点），比如 --skip ah")
-    ap.add_argument("--config", default=str(HERE / "cover_config.json"))
+    ap.add_argument("--config", default=None, help="本机配置（不给：SV_AGENT_CONFIG → ~/.sv-agent/config.json）")
     a = ap.parse_args()
     low_priority()
-    cfg = json.loads(pathlib.Path(a.config).read_text(encoding="utf-8"))
+    if a.config:
+        os.environ["SV_AGENT_CONFIG"] = a.config
+    cfg = sv_config.load()
     project = pathlib.Path(a.project).resolve()
     if not (project / "sv-project.json").exists():
         print(f"{project} 不是项目（没有 sv-project.json）")

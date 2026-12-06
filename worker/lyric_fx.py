@@ -35,10 +35,9 @@ from lyric_video import FONTS, H, W, ass_header, esc, line_windows, title_events
 from image_side import calm_side, line_sides, text_area  # noqa: E402,F401  字放哪边、放多宽（剪映草稿也用同一份）
 from lyric_rows import phrase_rows, unit_times  # noqa: E402  单位唱的时间、一句拆成几行（剪映草稿也用同一份）
 
-try:                               # 下载来的字体（不装进系统）：cover_config.json 的 fonts_dir
-    FONTS_DIR = pathlib.Path(json.loads((pathlib.Path(__file__).resolve().parent / "cover_config.json").read_text(encoding="utf-8"))["fonts_dir"])
-except Exception:
-    FONTS_DIR = pathlib.Path("E:/sv-agent-data/fonts")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sv_config  # noqa: E402
+FONTS_DIR = pathlib.Path(sv_config.get("fonts_dir") or pathlib.Path.home() / ".sv-agent" / "fonts")   # 下载来的字体（不装进系统）
 FONT_FILES = {                     # ASS 里写的字体名 → 用到的那个字重的文件（样式是粗体就是粗体文件）
     "Microsoft YaHei": "C:/Windows/Fonts/msyhbd.ttc",
     "Yu Gothic": "C:/Windows/Fonts/YuGothB.ttc",
@@ -665,7 +664,7 @@ def main() -> int:
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--ffmpeg", default=None)
     a = ap.parse_args()
-    ffmpeg = a.ffmpeg or json.loads((pathlib.Path(__file__).resolve().parent / "cover_config.json").read_text(encoding="utf-8"))["ffmpeg"]
+    ffmpeg = a.ffmpeg or sv_config.load()["ffmpeg"]
     if a.calibrate:
         return calibrate(ffmpeg)
     ap.print_help()

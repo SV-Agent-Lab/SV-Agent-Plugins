@@ -8,7 +8,7 @@ r"""主唱以外的轨：对唱按角色拆轨、回声 / 念白搬到单独的�
          python side_track.py roles <进.svp> <出.svp> --lines <rNN\歌词_放进主唱的行.txt> --roles <素材\歌词_萌娘百科_分角色.json>
                 --map 洛天依=星尘 --map 乐正绫=海伊 [--chorus 合唱]
          每个带字的音按时间顺序和放进主唱的行的拼音对齐（difflib），拖音 / 韵母跟着前一个字；每句是谁唱的照分角色歌词（去标点比字）；
-         合唱的音每条轨各一份；声库照 cover_config.json 里那个声库的模板
+         合唱的音每条轨各一份；声库照本机配置里那个声库的模板
   move   把一些音从主唱搬到新的弱轨（回声、叠唱的念白……；创作者 11-17：回声单独一轨、比主唱小约 5 dB）：
          python side_track.py move <进.svp> <出.svp> --name "星尘 · 回声（弱）" [--db -5] (--at 1:23.40 ...)|(--range 82.2-85.2 ...)
          --at：起点在这个时间 ±0.03 秒的音（连着它后面的拖音一起搬）；--range：起点落在这段里的音
@@ -131,10 +131,12 @@ def write(svp: dict, out: pathlib.Path, src: pathlib.Path) -> None:
 
 
 def voice_db(voice: str) -> dict:
-    cfg = json.loads((HERE / "cover_config.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(HERE))
+    import sv_config
+    cfg = sv_config.load()
     v = cfg["voices"].get(voice)
     if v is None:
-        raise SystemExit(f"cover_config.json 里没有声库「{voice}」：{list(cfg['voices'])}")
+        raise SystemExit(f"本机配置里没有声库「{voice}」：{list(cfg['voices'])}")
     tpl = load(pathlib.Path(v["base"]))
     t = [x for x in tpl["tracks"] if x["name"] == v["voice_track"]]
     return t[0]["mainRef"]["database"]
