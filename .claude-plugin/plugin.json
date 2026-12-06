@@ -1,0 +1,24 @@
+{
+  "name": "sv-agent",
+  "version": "0.1.0",
+  "description": "虚拟歌手（Synthesizer V）翻唱工具：整首音频 → 带歌词、对好拍子的 SV 工程；改完以后的削顶检查、念白 / 回声 / 对唱拆轨、副歌八度和声；一张曲绘 → B 站 PV 小文件 + 封面 + 投稿信息；一小节一张语谱图改字长吐字",
+  "author": {
+    "name": "小鳄鱼aligator",
+    "url": "https://github.com/SV-Agent-Lab"
+  },
+  "homepage": "https://github.com/SV-Agent-Lab/SV-Agent-Plugins",
+  "repository": "https://github.com/SV-Agent-Lab/SV-Agent-Plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "synthesizer-v",
+    "synthv",
+    "vocal-synth",
+    "cover",
+    "transcription",
+    "svp",
+    "bilibili",
+    "虚拟歌手",
+    "翻唱",
+    "扒谱"
+  ]
+}

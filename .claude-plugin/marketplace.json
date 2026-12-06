@@ -1,0 +1,24 @@
+{
+  "name": "sv-agent-lab",
+  "owner": {
+    "name": "SV-Agent-Lab",
+    "url": "https://github.com/SV-Agent-Lab"
+  },
+  "metadata": {
+    "description": "SV-Agent-Lab 的 Claude Code 插件：虚拟歌手翻唱、PV、调教辅助"
+  },
+  "plugins": [
+    {
+      "name": "sv-agent",
+      "source": "./",
+      "description": "虚拟歌手（Synthesizer V）翻唱工具：整首音频 → 带歌词、对好拍子的 SV 工程；改完以后的削顶检查、念白 / 回声 / 对唱拆轨、副歌八度和声；一张曲绘 → B 站 PV 小文件 + 封面 + 投稿信息；一小节一张语谱图改字长吐字",
+      "category": "music",
+      "tags": [
+        "synthesizer-v",
+        "cover",
+        "bilibili",
+        "虚拟歌手"
+      ]
+    }
+  ]
+}
