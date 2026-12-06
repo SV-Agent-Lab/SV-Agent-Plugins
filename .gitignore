@@ -78,3 +78,5 @@ Thumbs.db
 
 # 本机配置不进仓库（装的人放 ~/.sv-agent/config.json，模板见 config.example.json）
 worker/cover_config.json
+# 例外：工程骨架（没有任何歌的信息，voice_template.py 用）
+!worker/templates/skeleton.svp
