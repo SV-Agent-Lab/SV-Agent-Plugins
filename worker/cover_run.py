@@ -428,7 +428,7 @@ def step_template(r: Run, voice: dict, stems: dict, tm: pathlib.Path) -> pathlib
 
 
 def step_round(r: Run, voice: dict, tpl, stems, lead, lyrics, mid, bp, tm, lang: str = "zh", octave_pick: bool = True,
-               aligned: pathlib.Path | None = None, repeat_octave: bool = True) -> dict:
+               aligned: pathlib.Path | None = None, repeat_octave: bool = True, octave_verify: str = "list") -> dict:
     rdir = r.P / r.round
     rdir.mkdir(exist_ok=True)
     out_svp = rdir / f"{r.name}_扒谱_{r.round}.svp"
@@ -449,6 +449,7 @@ def step_round(r: Run, voice: dict, tpl, stems, lead, lyrics, mid, bp, tm, lang:
         cfg["octave_pick"] = False
     if not repeat_octave:                                        # 11-16：重复段八度照第一遍改也加开关、默认开（《镜中女》《五重空洞》关了和原唱更像）
         cfg["repeat_octave"] = False
+    cfg["octave_verify"] = octave_verify                         # 12-06：改过的八度拿原唱 pyin 再验（fix / list / off）
     (rdir / "song.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
     pick = "挑八度" if octave_pick else "不挑八度"
     if lang == "zh":
@@ -478,6 +479,7 @@ def write_readme(r: Run, source: str, lyrics, stats: dict, lang: str = "zh", oct
              ("- 挑八度：开（默认；想关就跟 Agent 说「这首不挑八度」）" if octave_pick
               else "- 挑八度：关（这一版音高全照 Vocal2Midi 扒的，没按《傍晚》学来的规矩改八度）"),
              *(["- 重复段八度照第一遍改：关（这一版没开）"] if stats.get("重复段照第一遍") == "关" else []),
+             *([f"- 八度再验（拿原唱 pyin）：{stats['八度再验']}"] if stats.get("八度再验") else []),
              *([f"- 记忆：{prefs_used}"] if prefs_used else []),
              f"- 工程：`{pathlib.Path(stats['工程']).name}`（打开就放伴奏和扒谱；原曲主唱那条静音，点开对照）",
              f"- 扒出 {stats.get('扒出的音')} 个音；改了 {stats.get('改八度')} 个八度",
@@ -490,7 +492,12 @@ def write_readme(r: Run, source: str, lyrics, stats: dict, lang: str = "zh", oct
              *[y for k, why in (("原唱高一个八度，往上改", "扒出来比原唱低一个八度的音（原唱音高 pyin 量的），往上改了一个八度（只往上，不往下）："),
                                 ("音尾滑走，拆成两个音", "长音结尾滑到另一个音、稳在那里 → 从变化那一刻拆开，后一段写「-」："),
                                 ("没字又轻的串，删", "一串没有字的音（不接在字后面），主唱分轨在那里比唱字时轻 10 dB 以上 —— 多半是乐器漏进来了，删了："),
-                                ("没放上字的补段，删", "补段（主唱分轨整段没声、用整条人声补的）里一个字都没放上 —— 补进来的多半不是主唱，删了："))
+                                ("没放上字的补段，删", "补段（主唱分轨整段没声、用整条人声补的）里一个字都没放上 —— 补进来的多半不是主唱，删了："),
+                                ("挑八度改了、原唱不支持，改回", "挑八度改了八度、但原唱 pyin 量出来不在改后的八度（或量不到），改回了 Vocal2Midi 扒的："),
+                                ("挑八度改了、原唱在别的八度（只列、没改）", "挑八度改了八度、但原唱 pyin 量出来不在改后的八度（或量不到）—— 只列出来、没改；"
+                                 "想照原唱就在 SV 里把这几个挪一个八度（《公主》你留了高八度，所以默认不自动改）："),
+                                ("重复段改了、原唱不支持，改回", "重复段照第一遍改了八度、但原唱这一遍明明唱在原来的八度，改回了："),
+                                ("重复段改了、原唱在别的八度（只列、没改）", "重复段照第一遍改了八度、但原唱这一遍明明唱在原来的八度 —— 只列出来、没改："))
                if (stats.get("规矩") or {}).get(k)
                for y in (f"## {k}（要你听）", "", why, "", *[f"- {x}" for x in stats["规矩"][k]], "")],
              "听的时候：觉得哪里不对就直接在 SV 里改、存盘 —— 插件会自动备份你改的样子，下一版照你改的学。"]
@@ -510,6 +517,8 @@ def main() -> int:
                     help="挑八度（创作者 10-01 定：加开关、默认开）；off = 音高全照 Vocal2Midi 扒的")
     ap.add_argument("--repeat-octave", default="on", choices=["on", "off"],
                     help="重复段八度照第一遍改（默认开）；off = 不照第一遍改")
+    ap.add_argument("--octave-verify", default="list", choices=["fix", "list", "off"],
+                    help="挑八度 / 重复段改过的八度拿原唱 pyin 再验：fix = 原唱不支持就改回；list = 只在说明里列（默认）；off = 不验")
     ap.add_argument("--prefs-used", default="", help="这一版用了记忆里的哪条偏好（sv-cover 插件传，一句话，写进 说明.md）")
     ap.add_argument("--config", default=str(HERE / "cover_config.json"))
     a = ap.parse_args()
@@ -545,7 +554,8 @@ def main() -> int:
         tm = tempo_wait(r, started)
         tpl = step_template(r, voice, stems, tm)
         octave = a.octave_pick == "on"
-        stats = step_round(r, voice, tpl, stems, lead, lyrics, mid, bp, tm, lang, octave, aligned, a.repeat_octave == "on")
+        stats = step_round(r, voice, tpl, stems, lead, lyrics, mid, bp, tm, lang, octave, aligned, a.repeat_octave == "on", a.octave_verify)
+        stats["八度再验"] = {"fix": "开（原唱不支持就改回）", "list": "只列（不动音，见下面）", "off": "关"}[a.octave_verify]
         stats["语言"] = LANG_NAMES[lang]
         stats["挑八度"] = "开" if octave else "关"
         stats["重复段照第一遍"] = "开" if a.repeat_octave == "on" else "关"

@@ -28,5 +28,9 @@
   "basic_pitch_threads": 4,
   "video_python": "E:/sv-agent-data/envs/video/Scripts/python.exe",
   "jianying_drafts": "G:/JianyingPro Drafts",
-  "fonts_dir": "E:/sv-agent-data/fonts"
+  "fonts_dir": "E:/sv-agent-data/fonts",
+  "artifact_store": "E:/sv-agent-data/snapshots",
+  "sv_export_dirs": [
+    "C:/Users/admin/Desktop/SV2 project1"
+  ]
 }

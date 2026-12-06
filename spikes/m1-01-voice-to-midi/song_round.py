@@ -394,6 +394,17 @@ def main(cfg_path: str) -> int:
         print("原唱音高规矩的自检不过：", fails_p)
         return 1
     trk = PR.track(cfg["vocal_stem"]) if cfg.get("vocal_stem") else None
+    # 12-06：挑八度改过的音拿原唱 pyin 再验。octave_verify：fix = 原唱不支持就改回去（量不到的也改回）；
+    # list = 只列在说明里、不动音（默认：《公主》他定稿留了 73 个原唱明明唱低八度的高八度，《我奉陪》4 个）；off = 不验
+    vmode = cfg.get("octave_verify", "list")
+    vmode = {True: "fix", False: "off"}.get(vmode, vmode)
+    verify = trk is not None and vmode in ("fix", "list")
+    if verify and changed:
+        got, vlog = PR.verify_octave(fixed, picked, trk, False, "挑八度")
+        key = "挑八度改了、原唱不支持，改回" if vmode == "fix" else "挑八度改了、原唱在别的八度（只列、没改）"
+        picked = got if vmode == "fix" else picked
+        rule_log[key] = vlog
+        print(f"{key}：{len(vlog)} 处" + "".join(f"\n    {x}" for x in vlog))
     acc_h = None                                                 # 伴奏的音级分布（测调式用；算一次）
     if trk is not None and cfg.get("octave_up", True):
         picked, rule_log["原唱高一个八度，往上改"] = PR.octave_up(picked, trk)
@@ -441,7 +452,14 @@ def main(cfg_path: str) -> int:
         return 1
     repeat_log: list[str] = []
     if cfg.get("lyrics") and cfg.get("repeat_octave", True):
+        before_rep = list(picked)
         picked, repeat_log = CR.repeat_octave(picked)
+        if verify and repeat_log:                                # 12-06：原唱这一遍明明唱在原来的八度（量不到的不算：《公主》他认过这条）
+            got, vlog = PR.verify_octave(before_rep, picked, trk, True, "重复段")
+            key = "重复段改了、原唱不支持，改回" if vmode == "fix" else "重复段改了、原唱在别的八度（只列、没改）"
+            picked = got if vmode == "fix" else picked
+            rule_log[key] = vlog
+            print(f"{key}：{len(vlog)} 处" + "".join(f"\n    {x}" for x in vlog))
     print(f"重复段八度照第一遍改：{len(repeat_log)} 处" + "".join(f"\n    {x}" for x in repeat_log))
     raw_rows = [{"i": i, "lyric": n[3], "pitch": int(round(n[2] / 100)), "cents": float(n[2]), "on_s": n[0], "off_s": n[0] + n[1],
                  "q_on_s": n[0], "q_off_s": n[0] + n[1], "k16": None, "dur16": None, "flags": []}

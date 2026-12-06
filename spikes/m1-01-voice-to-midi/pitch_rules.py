@@ -79,6 +79,43 @@ def octave_up(notes: list[tuple], trk: tuple) -> tuple[list[tuple], list[str]]:
     return out, log
 
 
+def _sung_mid(trk: tuple, s: float, d: float) -> float | None:
+    """原唱在这个音中段（15–85 %）的音高中位；有声的点不到 3 个或不到 60 % → None（量不到）。"""
+    T, mid, ok = trk
+    m = (T >= s + 0.15 * d) & (T <= s + 0.85 * d)
+    v = mid[m & ok]
+    if len(v) < 3 or len(v) / max(1, m.sum()) < UP_MIN_VOICED:
+        return None
+    return float(np.median(v))
+
+
+def verify_octave(before: list[tuple], after: list[tuple], trk: tuple, keep_unmeasured: bool, step: str) -> tuple[list[tuple], list[str]]:
+    """5. 改八度的规矩（挑八度、重复段照第一遍）改完以后，拿原唱 pyin 再验一遍（12-06 创作者定，默认开）。
+    before / after 一一对应（同一批音、只差音高）。只看八度被改了的音：
+      - 原唱中段在改后的音上（差 ≤ 0.8 半音）→ 留着
+      - 原唱在改前的音上 → 改回去
+      - 量不到 / 两边都不像 → keep_unmeasured 决定（挑八度：改回去 —— 它单独改的十几首里错的多；重复段：留着 —— 《公主》他认过）
+    为什么要：挑八度往上挪错连着几首（《花骨朵》7 个、《正传颂的未来》5 个、《碎镜》14 个全错、《心里脑海》10 个全错）。"""
+    out, log = list(after), []
+    for k, (b, a) in enumerate(zip(before, after)):
+        s, d, cb, ly = b
+        pb, pa = int(round(cb / 100)), int(round(a[2] / 100))
+        if pb == pa:
+            continue
+        med = _sung_mid(trk, s, d)
+        if med is not None and abs(med - pa) <= UP_TOL:
+            continue
+        if med is not None and abs(med - pb) <= UP_TOL:
+            why = f"原唱中段在 {med:.1f}"
+        elif keep_unmeasured:
+            continue
+        else:
+            why = "原唱量不到" if med is None else f"原唱中段在 {med:.1f}、两边都不像"
+        out[k] = (a[0], a[1], cb, a[3])
+        log.append(f"{fmt(s)}「{ly}」{step}改成 {name(pa)}、改回 {name(pb)}（{why}）")
+    return out, log
+
+
 def split_tail(notes: list[tuple], trk: tuple) -> tuple[list[tuple], list[str]]:
     T, mid, ok = trk
     out, log = [], []
@@ -251,6 +288,13 @@ def selftest() -> list[str]:
         fails.append("没给调式时 66.2 该取最近的半音 F#4")
     if sung_pitch(trk2, {"type": "Major", "root": "C"})(0.12, 0.28) != 6700.0:
         fails.append("C 大调里 66.5 该取 G4")
+    # ⑥ 八度改完再验：原唱支持改后的 → 留；支持改前的 → 改回；量不到 → 看 keep_unmeasured；没改的不碰
+    bef = [(0.0, 0.5, 6200.0, "a"), (1.0, 0.5, 5500.0, "b"), (4.2, 0.5, 6000.0, "e"), (5.0, 0.5, 6000.0, "f")]
+    aft = [(0.0, 0.5, 7400.0, "a"), (1.0, 0.5, 6700.0, "b"), (4.2, 0.5, 7200.0, "e"), (5.0, 0.5, 6000.0, "f")]
+    for keep, want, n_log in ((False, [7400, 5500, 6000, 6000], 2), (True, [7400, 5500, 7200, 6000], 1)):
+        got, log = verify_octave(bef, aft, trk, keep, "测")
+        if [round(n[2]) for n in got] != want or len(log) != n_log:
+            fails.append(f"八度再验不对（量不到{'留' if keep else '改回'}）：{[round(n[2]) for n in got]} {log}")
     return fails
 
 

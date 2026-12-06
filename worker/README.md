@@ -26,6 +26,18 @@ python cover_run.py <项目文件夹> --round rNN --source <链接 | 本地音�
 - 本机的程序和模型路径都在 `cover_config.json`，换机器只改它
 - 日语读音：Vocal2Midi 要 pyopenjtalk，Windows 没有现成的包 → `spikes/m1-01-voice-to-midi/ja_g2p_fugashi.py` 借本机 `tts-indextts2` 环境里的 fugashi + unidic-lite（环境变量 `SV_JA_G2P_SITE` 可以改路径）
 
+## 你改完以后：削顶检查、曲绘 PV、别的轨（12-06）
+
+详见 [docs/v3/s11-tools.md](../docs/v3/s11-tools.md)（每个都拿以前手做的那首对过）。
+
+```
+python export_check.py <项目> [--apply]                     导出削顶了 → 出下一版、所有轨一起降 N dB（封版）
+python pv_quhui.py <项目> --art <16:9 曲绘> --orig <原唱>    曲绘 PV：字幕、排版、渲染、响度、小文件、封面、投稿信息草稿
+python side_track.py roles|move|add …                      对唱按角色拆轨 / 回声、念白搬到弱轨 / 照语谱图量的念白加成新轨
+python spectro_bars.py <工程> <起小节> <止小节> <输出>       一小节一张语谱图，改字长 / 吐字 / 节拍
+python cover_run.py … --octave-verify fix|list|off         改过的八度拿原唱 pyin 再验（默认 list：只在说明里列）
+```
+
 ## 测过的
 
 见 `docs/v3/s3-cover.md` §3：整首重跑《逃跑的天使》对 M1 r02；10-01 下午在 DSH 里翻你给的六首（4 中文、1 英文、1 日语）。

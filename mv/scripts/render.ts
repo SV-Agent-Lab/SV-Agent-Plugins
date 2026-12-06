@@ -4,7 +4,7 @@
 //   node scripts/render.ts stills --song <dir> --t 1.5,23,40.2 [--only id1,id2] [--out dir]
 //   node scripts/render.ts sheet  --song <dir> --from 20 --to 35 [--n 12] [--cols 4] [--only ids] [--out file.png]   （或 --times a,b,c | --cuts）
 //   node scripts/render.ts perf   --song <dir> --from 20 --to 25 [--samples 1] [--shutter 0.5]
-//   node scripts/render.ts video  --song <dir> [--from 0] [--to 结尾] [--fps 60] [--crf 16] [--preset slow] [--samples 1|auto] [--shutter 0.5] [--out file.mp4] [--noaudio]
+//   node scripts/render.ts video  --song <dir> [--from 0] [--to 结尾] [--fps 60] [--crf 16] [--preset slow] [--tune grain|animation] [--samples 1|auto] [--shutter 0.5] [--out file.mp4] [--noaudio]
 //     --samples N：每帧取 N 个子帧平均（运动模糊 + 时间抗锯齿）；auto：每帧自己定（4、12、36、108、324）
 //     --scale N：按 1920x1080 的 N 倍画（--scale 2 = 3840x2160）
 //     --query k=v：附加页面参数（journal 认 cover=1：封面模式，不画歌词条和页眉、写大标题）
@@ -142,7 +142,7 @@ async function video(page: Page, from: number, to: number, fps: number, out: str
   if (!flag('noaudio')) args.push('-ss', String(from), '-t', String(to - from), '-i', audio);
   // Frames are sRGB (toSRGB in the final pass): convert with the BT.709 matrix and tag the stream,
   // otherwise ffmpeg converts with BT.601 while players decode untagged HD as BT.709.
-  args.push('-vf', 'vflip,scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709', '-c:v', 'libx264', '-preset', opt('preset', 'slow')!, '-crf', crf, '-pix_fmt', 'yuv420p', '-tune', 'grain', '-x264-params', opt('x264', 'aq-mode=3')!);
+  args.push('-vf', 'vflip,scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709', '-c:v', 'libx264', '-preset', opt('preset', 'slow')!, '-crf', crf, '-pix_fmt', 'yuv420p', '-tune', opt('tune', 'grain')!, '-x264-params', opt('x264', 'aq-mode=3')!);   // 曲绘 PV 用 --tune animation（画面几乎不动、文件小 5 倍）
   if (!flag('noaudio')) args.push('-c:a', 'aac', '-b:a', '320k', '-shortest');
   args.push('-movflags', '+faststart', out);
   const ff = spawn(ffmpegPath(), args, { stdio: ['pipe', 'inherit', 'inherit'], windowsHide: true });
