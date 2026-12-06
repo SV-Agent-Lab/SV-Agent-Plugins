@@ -15,6 +15,13 @@
       "voice_track": "人声（MEDIUM5·Stardust，模板）",
       "accomp_track": "伴奏",
       "ref_track": "原曲人声（分离，参考，静音）"
+    },
+    "海伊": {
+      "_说明": "11-17 创作者「用海伊翻唱星尘的《自噬怪物》」加的：星尘模板拷一份、人声轨换成 MEDIUM5·Haiyi AI（和他在《五重空洞》里换的同一个声库 / 版本）",
+      "base": "E:/sv-agent-data/cover/templates/海伊.svp",
+      "voice_track": "人声（MEDIUM5·Haiyi AI，模板）",
+      "accomp_track": "伴奏",
+      "ref_track": "原曲人声（分离，参考，静音）"
     }
   },
   "separation_threads": 8,

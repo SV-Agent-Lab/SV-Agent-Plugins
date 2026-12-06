@@ -428,7 +428,7 @@ def step_template(r: Run, voice: dict, stems: dict, tm: pathlib.Path) -> pathlib
 
 
 def step_round(r: Run, voice: dict, tpl, stems, lead, lyrics, mid, bp, tm, lang: str = "zh", octave_pick: bool = True,
-               aligned: pathlib.Path | None = None) -> dict:
+               aligned: pathlib.Path | None = None, repeat_octave: bool = True) -> dict:
     rdir = r.P / r.round
     rdir.mkdir(exist_ok=True)
     out_svp = rdir / f"{r.name}_扒谱_{r.round}.svp"
@@ -447,6 +447,8 @@ def step_round(r: Run, voice: dict, tpl, stems, lead, lyrics, mid, bp, tm, lang:
             cfg["v2m_lyrics_mid"] = str(aligned)
     if not octave_pick:                                          # 创作者 10-01 定：挑八度加开关、默认开（开着时 song.json 和以前一模一样）
         cfg["octave_pick"] = False
+    if not repeat_octave:                                        # 11-16：重复段八度照第一遍改也加开关、默认开（《镜中女》《五重空洞》关了和原唱更像）
+        cfg["repeat_octave"] = False
     (rdir / "song.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
     pick = "挑八度" if octave_pick else "不挑八度"
     if lang == "zh":
@@ -475,6 +477,7 @@ def write_readme(r: Run, source: str, lyrics, stats: dict, lang: str = "zh", oct
              *([f"- 语言：{LANG_NAMES[lang]}（星尘用 SV 的跨语种：这条轨和每个音都设成{LANG_NAMES[lang]}）"] if lang != "zh" else []),
              ("- 挑八度：开（默认；想关就跟 Agent 说「这首不挑八度」）" if octave_pick
               else "- 挑八度：关（这一版音高全照 Vocal2Midi 扒的，没按《傍晚》学来的规矩改八度）"),
+             *(["- 重复段八度照第一遍改：关（这一版没开）"] if stats.get("重复段照第一遍") == "关" else []),
              *([f"- 记忆：{prefs_used}"] if prefs_used else []),
              f"- 工程：`{pathlib.Path(stats['工程']).name}`（打开就放伴奏和扒谱；原曲主唱那条静音，点开对照）",
              f"- 扒出 {stats.get('扒出的音')} 个音；改了 {stats.get('改八度')} 个八度",
@@ -505,6 +508,8 @@ def main() -> int:
     ap.add_argument("--language", default="auto", choices=["auto", "zh", "en", "ja"], help="唱的语言；auto = 按歌词认")
     ap.add_argument("--octave-pick", default="on", choices=["on", "off"],
                     help="挑八度（创作者 10-01 定：加开关、默认开）；off = 音高全照 Vocal2Midi 扒的")
+    ap.add_argument("--repeat-octave", default="on", choices=["on", "off"],
+                    help="重复段八度照第一遍改（默认开）；off = 不照第一遍改")
     ap.add_argument("--prefs-used", default="", help="这一版用了记忆里的哪条偏好（sv-cover 插件传，一句话，写进 说明.md）")
     ap.add_argument("--config", default=str(HERE / "cover_config.json"))
     a = ap.parse_args()
@@ -540,9 +545,10 @@ def main() -> int:
         tm = tempo_wait(r, started)
         tpl = step_template(r, voice, stems, tm)
         octave = a.octave_pick == "on"
-        stats = step_round(r, voice, tpl, stems, lead, lyrics, mid, bp, tm, lang, octave, aligned)
+        stats = step_round(r, voice, tpl, stems, lead, lyrics, mid, bp, tm, lang, octave, aligned, a.repeat_octave == "on")
         stats["语言"] = LANG_NAMES[lang]
         stats["挑八度"] = "开" if octave else "关"
+        stats["重复段照第一遍"] = "开" if a.repeat_octave == "on" else "关"
         if a.prefs_used:
             stats["用了的偏好"] = a.prefs_used
         write_readme(r, a.source, lyrics, stats, lang, octave, a.prefs_used)

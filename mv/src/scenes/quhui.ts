@@ -34,6 +34,7 @@ export default class Quhui extends Scene {
   creditPos: [number, number] | null = null;
   subStyle = 'A';
   stopLines: number[] = [];
+  flatLines: number[] = [];
   fontKey = 'hei';
   subHalo = 0;
   sign: { text: string; x: number; y: number; size: number; halo?: number } | null = null;
@@ -56,6 +57,8 @@ export default class Quhui extends Scene {
     try { mv = await (await fetch('/song/mv.json')).json(); } catch { mv = {}; }
     if (!mv['分段'] && n !== 76) throw new Error(`没有 mv.json 的「分段」时只认《由》（76 句），lyrics.json 里是 ${n} 句`);
     this.stopLines = mv['砸字句'] ?? (mv['分段'] ? [] : [32, 51, 76]);
+    // 竖排（B）时哪几句改横排：《由》的桥段 52–66；别的歌（有「分段」的）默认都竖排（10-31《深海回响》57 句，52–57 掉回底部会压到人）
+    this.flatLines = mv['横排句'] ?? (mv['分段'] ? [] : Array.from({ length: 15 }, (_, i) => 52 + i));
     this.credits = mv.credits ?? [];
     this.reg = mv['区域'] ?? {}; this.camSpec = mv['镜头'] ?? {}; this.par = mv['视差'] ?? {};
     this.outroGlyph = mv['尾声金字'] !== false; this.useKintsugi = mv['金缮'] !== false;
@@ -366,7 +369,7 @@ export default class Quhui extends Scene {
       const fin = Math.min(0.3, Math.max(0.08, l.start - a0)), fout = Math.min(0.25, Math.max(0.08, a1 - l.end + 0.08));   // 紧挨着下一句：唱完才快收
       const a = clamp((t - a0) / fin) * (1 - clamp((t - (a1 - fout)) / fout));
       if (this.stopLines.includes(n)) { this.subStop(c, l, t, a); continue; }
-      if (st === 'B' && !(n >= 52 && n <= 66)) {
+      if (st === 'B' && !this.flatLines.includes(n)) {
         const col = n % 2 === 1 ? 0 : 1;
         const x = leftSide ? [150, 250][col]! : [W - 150, W - 250][col]!;
         this.subB(c, l, t, a, x);
