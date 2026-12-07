@@ -1,59 +1,42 @@
 # SV-Agent-Plugins
 
-**A Claude Code plugin for Synthesizer V covers.** Give it a song (audio + lyrics) and it builds a Synthesizer V project with the melody transcribed, the lyrics placed and the notes on the beat. After you edit it in SV, it checks your export for clipping, adds octave harmony, moves echoes, spoken lines and duet parts onto their own tracks, and turns one illustration into a lyric video.
+A Claude Code plugin I use to make Synthesizer V covers. [中文](README.md)
 
-[中文说明](README.md)
+You give it a song and its lyrics. It pulls out the vocal, transcribes the melody, fixes the words against your lyrics, puts the notes on the beat, and hands you a project you can open in SV and start tuning. All 16 covers on my Bilibili channel started from its first draft.
 
 <p align="center">
-  <img src="docs/images/pv-frame.jpg" width="49%" alt="A lyric video made with sv-pv: one illustration and per-character subtitles">
-  <img src="docs/images/spectro-bars.jpg" width="49%" alt="sv-spectro: the original vocal's spectrogram with the project's notes and syllables on top">
+  <img src="docs/images/pv-frame.jpg" width="49%" alt="A frame from the lyric video for 傍晚">
+  <img src="docs/images/spectro-bars.jpg" width="49%" alt="The same lyric line in the spectrogram view">
 </p>
-<p align="center"><sub>The same lyric line from the author's own song 傍晚 (Evening). Left: the lyric video (sv-pv's renderer). Right: sv-spectro, where yellow boxes are the transcribed notes and syllables and the cyan line is the original singer's pitch.</sub></p>
+<p align="center"><sub>The same line from 傍晚 (Evening), one of my own songs. Left: the lyric video the plugin made. Right: the spectrogram view, where the yellow boxes are the transcribed notes and the cyan line is the original singer's pitch.</sub></p>
 
-> **Before you try it**
-> - **Languages**: built and tested on **Mandarin** songs (all 16 covers below). Japanese and English lyrics go through a simpler path and have only been tried on a few songs.
-> - **Windows 10/11 only** so far. macOS and Linux are untested.
-> - The tools' messages and output folder names are in Chinese. You can still talk to Claude in English.
-> - You need your own **Synthesizer V Studio 2** and voicebank. The plugin only reads and writes `.svp` project files.
+A few things to know first. It's built around Mandarin songs. Japanese and English lyrics go through a simpler path that I've only tried on a handful of songs. I've only run it on Windows 10 and 11, and the tools print their messages in Chinese. I talk to it in Chinese myself; asking in English should work, since Claude is the one picking the tool, but I haven't tested that much. You'll also need your own copy of Synthesizer V Studio 2 and a voicebank.
 
-## Four skills
+## What it does
 
-| skill | you say | it does |
-|---|---|---|
-| **sv-cover** | "Cover this song with Stardust: \<link or audio file\>" | separates the vocals → transcribes the melody → fixes the words from your lyrics → picks octaves → snaps to the beat → writes `rNN\<song>_扒谱_rNN.svp` with the backing and the original vocal as reference tracks, then checks timing, lyrics and octaves and lists the spots you should listen to |
-| **sv-after-edit** | "I exported it", "add octave harmony to the chorus", "put the echoes on their own track", "split the duet" | checks your export for clipping and writes a copy with every track lowered by just enough; octave harmony; echoes and spoken lines moved to a quieter track; duets split into one track per voice |
-| **sv-pv** | "make the lyric video" | one 16:9 illustration + your mix → a 1080p60 lyric video with per-character subtitles (about 20 MB), two covers, and upload text |
-| **sv-spectro** | "the timing feels off", "use the spectrogram" | one spectrogram per bar against the original singer, to fix note lengths and where each syllable lands |
+The main part is sv-cover, the transcription. Tell Claude something like "cover this with Stardust" and give it a link or an audio file. It separates the vocal, transcribes the melody, corrects misheard words using your lyrics, picks the octave and snaps everything to the beat. The project comes with the backing track and the original vocal as reference tracks, and at the end it tells you which lines are worth a listen. On my laptop (RTX 5070 Ti) a song usually takes 10 to 20 minutes; the fastest was 8 and the slowest 26.
 
-Every tool **only writes new files**: each version gets its own `rNN\` folder, and nothing you have edited is overwritten.
+Once you've edited and exported, sv-after-edit helps with a few small things. If the mix clips, it works out how many dB to take off every track and saves a lowered copy of the project. It can add octave harmony to the chorus, one track above and one below, with one of them muted so you can compare. It can also move echoes and spoken lines onto a quieter track of their own, or split a duet into one track per singer.
 
-### How a song goes through it
+There are two more. sv-spectro draws one spectrogram per bar so you can line each syllable up with the original singer; that's how I fixed the timing in the second half of 在云端提着花洒的女孩. sv-pv turns one 16:9 illustration and your mix into a lyric video with per-character subtitles, about 20 MB.
 
-```mermaid
-flowchart LR
-  A["Song audio + lyrics"] --> B["sv-cover<br/>separate · transcribe · fix words · octaves · beat"]
-  B --> C["rNN.svp<br/>with backing and original-vocal tracks"]
-  C --> D{"You edit in SV"}
-  D <--> E["sv-spectro<br/>syllable timing by spectrogram"]
-  D --> F["sv-after-edit<br/>clipping · harmony · side tracks"]
-  F --> G["sv-pv<br/>lyric video · covers · upload text"]
-```
+None of the tools overwrite anything. Each version goes into its own `rNN` folder.
 
-### Only want the post-edit tools?
+If you only want the smaller tools (clipping check, side tracks, harmony, spectrograms and a Bilibili upload checklist) without the whole transcription setup, I put them in a free skill pack on Agensi: [SynthV Cover Toolkit](https://www.agensi.io/skills/synthv-cover-toolkit). It needs Python and a few common packages, and the source is in [`agensi/`](agensi/).
 
-Clipping check, side tracks, octave harmony, spectrograms and the Bilibili checklist are also a free, English skill pack that needs only Python and a few common packages, no transcription setup: [SynthV Cover Toolkit on Agensi](https://www.agensi.io/skills/synthv-cover-toolkit). The source is in [`agensi/`](agensi/).
+The full creative workbench (the agent itself) lives in another repo, [SV-Agent-Lab/SV-Agent](https://github.com/SV-Agent-Lab/SV-Agent). This one only has the parts you can install on their own.
 
-## Made with it
+## Covers made with it
 
-Each of these 16 covers started as the plugin's first draft; the author edited it in SV as needed, exported and published it. "First draft" is how long the plugin took from the song audio to the first project, on the author's laptop (RTX 5070 Ti Laptop, 12 GB VRAM). The median is 13 minutes.
+All on my Bilibili. "First draft" is how long the plugin took to go from the audio to the first project.
 
 | Song | Voice | First draft | Bilibili |
 |---|---|---|---|
 | PAON | Stardust | 13 min | [BV14i1Ez8Eaf](https://www.bilibili.com/video/BV14i1Ez8Eaf) |
 | 自噬怪物 | Haiyi | 13 min | [BV18Wst6oEVi](https://www.bilibili.com/video/BV18Wst6oEVi) |
 | 在云端提着花洒的女孩 | Stardust | 8 min | [BV1sCsC6FEqs](https://www.bilibili.com/video/BV1sCsC6FEqs) |
-| 白夜梦 (duet) | Stardust × Haiyi | 19 min | [BV11Hsy6AEQU](https://www.bilibili.com/video/BV11Hsy6AEQU) |
-| 五重空洞 (duet) | Stardust × Haiyi | 11 min | [BV1KLsM6aE1V](https://www.bilibili.com/video/BV1KLsM6aE1V) |
+| 白夜梦 (duet) | Stardust, Haiyi | 19 min | [BV11Hsy6AEQU](https://www.bilibili.com/video/BV11Hsy6AEQU) |
+| 五重空洞 (duet) | Stardust, Haiyi | 11 min | [BV1KLsM6aE1V](https://www.bilibili.com/video/BV1KLsM6aE1V) |
 | 正传颂的未来 | Stardust | 19 min | [BV195Wk6KEmx](https://www.bilibili.com/video/BV195Wk6KEmx) |
 | 花骨朵 | Stardust | 12 min | [BV1AYW66jEL6](https://www.bilibili.com/video/BV1AYW66jEL6) |
 | 欲泪海 | Stardust | 8 min | [BV12nWB61Eft](https://www.bilibili.com/video/BV12nWB61Eft) |
@@ -66,7 +49,7 @@ Each of these 16 covers started as the plugin's first draft; the author edited i
 | 逃跑的天使 | Stardust | 11 min | [BV17NHz6fEGA](https://www.bilibili.com/video/BV17NHz6fEGA) |
 | 怪物 (Japanese) | Stardust | 15 min | [BV1swHe6xEK5](https://www.bilibili.com/video/BV1swHe6xEK5) |
 
-The header images come from the author's original song 傍晚 (Evening); its lyric video uses the same renderer as sv-pv: [BV1EepT6kE7p](https://www.bilibili.com/video/BV1EepT6kE7p).
+The header images are from 傍晚, a song of mine. Its lyric video was made with the same renderer as sv-pv: [BV1EepT6kE7p](https://www.bilibili.com/video/BV1EepT6kE7p).
 
 ## Install
 
@@ -77,45 +60,31 @@ In Claude Code:
 /plugin install sv-agent@sv-agent-lab
 ```
 
-Then install the environments and models in one step. Ask Claude to set it up (the `sv-setup` skill shows you the plan first and waits for your OK), or run it yourself:
+Then ask Claude to set it up. It shows you what it's going to download, how big it is and where it goes, and waits for your OK. It comes to about 11 GB, so anywhere from 20 minutes to an hour depending on your connection. Every file is checked against its official checksum, an interrupted download picks up where it left off, and it won't touch anything that's already there.
+
+You can also run the installer yourself:
 
 ```
-python "<plugin dir>/setup/install.py" --plan                           # what it will download, how big, where
-python "<plugin dir>/setup/install.py" --yes --signature "Your Name"    # installs to ~/.sv-agent (--root to change)
+python "<plugin dir>/setup/install.py" --plan
+python "<plugin dir>/setup/install.py" --yes --signature "Your Name"
 ```
 
-- **What it installs**: four Python environments (built with uv, versions pinned), Vocal2Midi and its models, the separation models, fonts and the illustration cut-out model; portable ffmpeg and Node if you don't have them. It then writes your local config and runs a health check.
-- **Size and time**: about 11 GB, 20–60 minutes depending on your connection.
-- **Safety**: every download is checked against its official checksum, interrupted downloads resume, and nothing that already exists is overwritten.
-- **No Python on the machine**: run `powershell -ExecutionPolicy Bypass -File "<plugin dir>/setup/install.ps1" -Yes`. It downloads uv first and runs the same installer with uv's Python.
+No Python on the machine? Run `powershell -ExecutionPolicy Bypass -File "<plugin dir>/setup/install.ps1" -Yes`. It downloads uv first and uses uv's Python to run the same installer.
 
-One step is left for you: in SV, save a `.svp` that uses your voicebank, then run `python "<plugin dir>/worker/run.py" voice_template --name <a name for it> --from <that .svp> --write-config`. Use that name when you ask for a cover ("…with Solaria").
+The last step is yours. Save a .svp in SV with your voicebank, then run
 
-The plugin lives under `~/.claude/plugins/cache/`; you can also ask Claude where the sv-agent plugin is installed.
+```
+python "<plugin dir>/worker/run.py" voice_template --name Solaria --from <that .svp> --write-config
+```
 
-### What it uses
+Whatever you pass as `--name` is what you say when you ask for a cover ("cover this with Solaria"). The plugin lives under `~/.claude/plugins/cache/`, or you can just ask Claude where the sv-agent plugin is installed.
 
-| | needed by | notes |
-|---|---|---|
-| Synthesizer V Studio 2 + your voicebank | all | your own license; the tools only read and write `.svp` files |
-| [audio-separator](https://github.com/nomadkaraoke/python-audio-separator) | sv-cover | vocal / backing / lead separation; much faster with a GPU; its two models (about 1.7 GB) download on first use |
-| [Vocal2Midi](https://github.com/Xiantaidu/Vocal2Midi) | sv-cover, sv-pv | melody transcription and lyric dictation; tested at commit 839155c |
-| [basic-pitch](https://github.com/spotify/basic-pitch) | sv-cover | a second opinion when picking octaves; needs a Python ≤ 3.11 environment |
-| ffmpeg | sv-cover, sv-pv | |
-| Node.js ≥ 22 + Google Chrome | sv-pv | renders the lyric video; install the Node packages with `doctor --npm` |
-| Fonts: ZCOOL KuaiLe, Ma Shan Zheng (OFL) + the system KaiTi | sv-pv | `doctor` lists where to get them |
-| [anime-seg](https://huggingface.co/skytnt/anime-seg) isnetis.onnx | sv-pv | cuts the character out of the illustration |
+Besides SV Studio 2 and a voicebank, the lyric video needs Google Chrome. The installer takes care of the rest: [audio-separator](https://github.com/nomadkaraoke/python-audio-separator) for separation, [Vocal2Midi](https://github.com/Xiantaidu/Vocal2Midi) for transcription and lyric dictation (I use commit 839155c), [basic-pitch](https://github.com/spotify/basic-pitch) as a second opinion on octaves, [anime-seg](https://huggingface.co/skytnt/anime-seg) to cut the character out of the illustration, plus ffmpeg, Node.js and the fonts.
 
-## Without Claude Code
+You don't have to use Claude Code at all. Every tool is a command-line program, `python worker/run.py <tool>`, and the tools are doctor, new_project, cover, export_check, side_track, harmony, pv, spectro and voice_template. Usage is at the top of each file (in Chinese).
 
-Every tool is a command-line program: `python worker/run.py <tool> …`, with `doctor`, `new_project`, `cover`, `export_check`, `side_track`, `harmony`, `pv`, `spectro` and `voice_template`. The top of each tool's file shows its usage with examples (in Chinese).
+## Copyright
 
-## Copyright and publishing
+If you cover someone else's song, it's up to you to check whether you're allowed to publish it. The original audio is only used locally for transcription; if you download it from a video site, follow that site's rules. The vocal is synthesized, and if your illustration is AI-generated too, say so when you post. This project isn't affiliated with Dreamtonics, Bilibili or any voicebank vendor.
 
-- **Covering someone else's song**: whether you have permission to publish is your decision. The original is only used locally for transcription; follow the rules of any site you download from.
-- **AI disclosure**: the vocal is synthesized; if the illustration is AI-made too, say so when you publish.
-- **Not affiliated** with Dreamtonics, Bilibili or any voicebank vendor.
-
-## License
-
-Apache-2.0, see [LICENSE](LICENSE). Third-party components are listed in [NOTICE](NOTICE).
+The code is Apache-2.0 (see [LICENSE](LICENSE)). Third-party components are listed in [NOTICE](NOTICE).
