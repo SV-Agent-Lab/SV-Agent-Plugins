@@ -4,7 +4,13 @@
 
 *Claude Code plugin for Synthesizer V covers: song audio + lyrics → a timed, lyric-aligned .svp; post-edit clipping check, side tracks, octave harmony; a Bilibili-ready lyric PV from one illustration.*
 
-作者用这一套翻唱并投稿了十几首：星尘、海伊，单人、对唱、带念白和回声的都有，每首都是在 SV 里改一遍就发。整套 agent（个人创作工作台）在 [SV-Agent-Lab/SV-Agent](https://github.com/SV-Agent-Lab/SV-Agent)；这个仓库只放可以单独装的工具和 skill。
+<p align="center">
+  <img src="docs/images/pv-frame.jpg" width="49%" alt="sv-pv 做的曲绘 PV：一张曲绘加逐字楷体字幕">
+  <img src="docs/images/spectro-bars.jpg" width="49%" alt="sv-spectro 的语谱图：原唱的语谱图上叠着工程里的音和字">
+</p>
+<p align="center"><sub>同一句歌词（作者自己的歌《傍晚》）。左：曲绘 PV（sv-pv 的渲染）。右：sv-spectro 的语谱图，黄框是自动扒出来的音和字，青线是原唱的音高。</sub></p>
+
+作者用这一套翻唱、投稿了 16 首：星尘、海伊，单人、对唱、带念白和回声的都有，见下面的[用它做出来的](#用它做出来的)。整套 agent（个人创作工作台）在 [SV-Agent-Lab/SV-Agent](https://github.com/SV-Agent-Lab/SV-Agent)；这个仓库只放可以单独装的工具和 skill。
 
 ## 四个 skill
 
@@ -16,6 +22,47 @@
 | **sv-spectro** 语谱图对节拍 | 「字长 / 吐字 / 节拍不对」「用语谱图看」 | 一小节一张语谱图，对着原唱逐字改字长、吐字位置；回声单独一轨 |
 
 每个工具都**只写新文件**：一版一个 `rNN\` 文件夹，交给你的版本不覆盖，你改过的不动。
+
+### 一首歌怎么走
+
+```mermaid
+flowchart LR
+  A["原曲音频 + 歌词"] --> B["sv-cover<br/>分离 · 扒谱 · 修字 · 挑八度 · 对拍子"]
+  B --> C["rNN.svp<br/>带伴奏轨和原唱参考轨"]
+  C --> D{"你在 SV 里改"}
+  D <--> E["sv-spectro<br/>语谱图对字长、吐字"]
+  D --> F["sv-after-edit<br/>查削顶 · 和声 · 拆轨"]
+  F --> G["sv-pv<br/>曲绘 PV · 封面 · 投稿信息"]
+```
+
+### 只要后半程？
+
+查削顶、拆轨、八度和声、语谱图、B 站投稿这五件事，也单独做成了一个免费 skill 包：不用装扒谱那一大套环境，只要 Python 和几个常见的包。上架在 Agensi：[SynthV Cover Toolkit](https://www.agensi.io/skills/synthv-cover-toolkit)，源码在本仓库的 [`agensi/`](agensi/)。
+
+## 用它做出来的
+
+下面 16 首都是插件先出第一版 SV 工程，作者在 SV 里按需要改过、导出后投稿的。「第一版」是插件从原曲音频跑到第一版工程的时间，在作者的笔记本上（RTX 5070 Ti Laptop，12 GB 显存），中位数 13 分钟。
+
+| 歌 | 声库 | 第一版 | B 站 |
+|---|---|---|---|
+| PAON | 星尘 | 13 分钟 | [BV14i1Ez8Eaf](https://www.bilibili.com/video/BV14i1Ez8Eaf) |
+| 自噬怪物 | 海伊 | 13 分钟 | [BV18Wst6oEVi](https://www.bilibili.com/video/BV18Wst6oEVi) |
+| 在云端提着花洒的女孩 | 星尘 | 8 分钟 | [BV1sCsC6FEqs](https://www.bilibili.com/video/BV1sCsC6FEqs) |
+| 白夜梦（对唱） | 星尘 × 海伊 | 19 分钟 | [BV11Hsy6AEQU](https://www.bilibili.com/video/BV11Hsy6AEQU) |
+| 五重空洞（对唱） | 星尘 × 海伊 | 11 分钟 | [BV1KLsM6aE1V](https://www.bilibili.com/video/BV1KLsM6aE1V) |
+| 正传颂的未来 | 星尘 | 19 分钟 | [BV195Wk6KEmx](https://www.bilibili.com/video/BV195Wk6KEmx) |
+| 花骨朵 | 星尘 | 12 分钟 | [BV1AYW66jEL6](https://www.bilibili.com/video/BV1AYW66jEL6) |
+| 欲泪海 | 星尘 | 8 分钟 | [BV12nWB61Eft](https://www.bilibili.com/video/BV12nWB61Eft) |
+| 深海回响 | 星尘 | 10 分钟 | [BV1Z1xC6DEqY](https://www.bilibili.com/video/BV1Z1xC6DEqY) |
+| 我奉陪 | 星尘 | 16 分钟 | [BV1wwJQ6aE55](https://www.bilibili.com/video/BV1wwJQ6aE55) |
+| 弈 | 星尘 | 26 分钟 | [BV1a4WA6RERg](https://www.bilibili.com/video/BV1a4WA6RERg) |
+| 影子小姐 | 星尘 | 16 分钟 | [BV1Sppi6kEBK](https://www.bilibili.com/video/BV1Sppi6kEBK) |
+| 那些我恐惧至极的事 | 星尘 | 18 分钟 | [BV1ucpW6gE9b](https://www.bilibili.com/video/BV1ucpW6gE9b) |
+| 公主 | 星尘 | 12 分钟 | [BV1mwHS66Ehk](https://www.bilibili.com/video/BV1mwHS66Ehk) |
+| 逃跑的天使 | 星尘 | 11 分钟 | [BV17NHz6fEGA](https://www.bilibili.com/video/BV17NHz6fEGA) |
+| 怪物（日语） | 星尘 | 15 分钟 | [BV1swHe6xEK5](https://www.bilibili.com/video/BV1swHe6xEK5) |
+
+上面的头图来自作者的原创《傍晚》，它的 PV 用的也是 sv-pv 这套渲染：[BV1EepT6kE7p](https://www.bilibili.com/video/BV1EepT6kE7p)。
 
 ## 安装
 
