@@ -2,7 +2,7 @@
 
 **虚拟歌手（Synthesizer V）翻唱的 Claude Code 插件**：给一首歌，出一个带歌词、对好拍子的 SV 工程；你在 SV 里改完，它帮你查削顶、拆轨、加和声，再出一个能直接投 B 站的曲绘 PV。
 
-*Claude Code plugin for Synthesizer V covers: song audio + lyrics → a timed, lyric-aligned .svp; post-edit clipping check, side tracks, octave harmony; a Bilibili-ready lyric PV from one illustration.*
+*Claude Code plugin for Synthesizer V covers: song audio + lyrics → a timed, lyric-aligned .svp; post-edit clipping check, side tracks, octave harmony; a Bilibili-ready lyric PV from one illustration.* **[English README](README.en.md)**
 
 <p align="center">
   <img src="docs/images/pv-frame.jpg" width="49%" alt="sv-pv 做的曲绘 PV：一张曲绘加逐字楷体字幕">
