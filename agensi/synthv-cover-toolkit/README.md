@@ -1,17 +1,15 @@
 # SynthV Cover Toolkit
 
-Five skills for people who make Synthesizer V (vocal synth) covers. They cover the after-transcription part of the job: fixing the mix, splitting tracks, adding harmony, tightening timing against the original singer, and publishing the result on Bilibili.
+I make Mandarin covers with Synthesizer V. Once the melody is in the project there's still a pile of small jobs before I can post: the export clips, echoes and whispers are stuck in the lead track, duets need splitting, the chorus could use some harmony, a few lines sit slightly off the original singer, and the video needs covers and credits. These five skills are those jobs, written down so an agent can do them.
 
-| Skill | What it does |
-|---|---|
-| `synthv-export-clipping-fix` | Checks a SynthV export for clipping; writes a copy of the project with every track lowered by just enough dB |
-| `synthv-side-tracks` | Moves echoes / whispered lines to a quieter track, adds measured spoken-word notes, splits a duet by role |
-| `synthv-octave-harmony` | Copies the lead an octave below and above for chosen sections, as two new tracks (one muted for A/B) |
-| `synthv-spectrogram-timing` | One spectrogram per bar with the project's notes on top, plus a checklist for fixing syllable timing and lengths |
-| `bilibili-synthv-cover-publish` | Makes 16:9 and 4:3 Bilibili covers and drafts the title, tags, credits and AI disclosure |
+- `synthv-export-clipping-fix` checks your export for clipping and saves a copy of the project with every track turned down by just enough.
+- `synthv-side-tracks` moves echoes and whispered lines to a quieter track, adds spoken-word notes you've measured, and splits a duet into one track per singer.
+- `synthv-octave-harmony` copies the lead an octave up and an octave down for the sections you pick, on two new tracks with one of them muted.
+- `synthv-spectrogram-timing` draws a spectrogram for each bar with your notes on top, so you can see where each syllable should start and how long it should last.
+- `bilibili-synthv-cover-publish` makes the 16:9 and 4:3 covers from one illustration and drafts the title, tags, credits and AI note for a Bilibili upload.
 
-Every script writes new files only (never overwrites the user's project) and reads its own output back to check it. None of them uses the network.
+None of the scripts touch your project. Each one writes a new file, reads it back and checks that only the intended things changed. Nothing uses the network.
 
-Requirements: Python 3.10+ and, depending on the skill, `numpy`, `scipy`, `soundfile`, `librosa`, `matplotlib`, `pypinyin`, `Pillow`. Synthesizer V Studio itself and any voice databases are the user's own.
+You need Python 3.10 or newer, plus a few packages depending on the skill: numpy, scipy, soundfile, librosa, matplotlib, pypinyin or Pillow. Synthesizer V Studio and the voicebanks are your own.
 
-Made by 小鳄鱼aligator from the workflow behind a series of published Synthesizer V covers.
+These came out of the covers I've published as 小鳄鱼aligator.

@@ -2,7 +2,7 @@
 name: synthv-export-clipping-fix
 description: Checks a Synthesizer V (SynthV) mixdown for clipping and, if it clips, writes a copy of the .svp project with every track lowered by just enough dB, keeping the relative balance. Use when the user has exported a song from Synthesizer V and asks whether it clips, says the export sounds distorted, or wants the project lowered before re-exporting (导出削顶、爆音、全轨降增益、会不会削顶).
 summary: Finds clipping in a Synthesizer V export and writes a gain-lowered copy of the project, sized from a conservative true-peak estimate.
-version: 1.0.0
+version: 1.0.1
 tags: [synthesizer-v, synthv, mixing, clipping, vocal-synth, cover]
 ---
 

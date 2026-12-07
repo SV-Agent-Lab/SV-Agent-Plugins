@@ -2,7 +2,7 @@
 name: bilibili-synthv-cover-publish
 description: Prepares and publishes a Synthesizer V (vocal synth) cover on Bilibili (B站). It makes the 16:9 and 4:3 covers from one illustration, drafts the title, tags, description, credits and AI disclosure, and walks the user through the upload form the way experienced V圈 creators do. Use when the user says "发布 bilibili", "投稿 B站", "上传视频", or asks how to title, tag and credit a vocal-synth cover.
 summary: Covers in both Bilibili sizes plus a ready-to-paste title, tags, credits and AI disclosure for a vocal-synth cover, and a safe upload checklist.
-version: 1.0.0
+version: 1.0.1
 tags: [bilibili, synthesizer-v, vocal-synth, cover, publishing, chinese]
 ---
 

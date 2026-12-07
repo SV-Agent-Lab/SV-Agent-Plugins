@@ -1,150 +1,88 @@
 # Agensi 上架记录：SynthV Cover Toolkit（免费）
 
-> 12-06 提交，当天审核通过、上线：https://www.agensi.io/skills/synthv-cover-toolkit（安全扫描通过）。下面是实际提交的表单内容，以后改上架页照这份改。
-> 文字里不放任何外部链接（Agensi 规矩：连 GitHub 也不行）。示例里的数字都是作者真歌上实测的，不编。
-> 表单有不少栏是网站用 AI 自动填的，提交前逐条对过脚本，不对的都改了（见文末「改过的自动填写」）。
+> 上线地址：https://www.agensi.io/skills/synthv-cover-toolkit（12-06 提交，当天审核通过）。
+> 12-06 晚按「去 AI 味」把上架页的文字整个重写了一遍（改文字不用重新审核，保存就生效）；包里的 README 也重写了，打成 1.0.1 版的 ZIP 等传。
+> 下面是现在上架页上的文字，以后改照这份改。文字里不放外部链接（Agensi 规矩）；数字都是真歌上实测的。
 
 ## Name
 SynthV Cover Toolkit
 
-## Version
-1.0.0（包：dist/synthv-cover-toolkit-1.0.0.zip，网站识别出 5 个 skill）
-
 ## Summary
-Five skills for Synthesizer V cover makers: catch clipping in an export and lower the project just enough, move echoes and spoken lines to their own tracks, split duets by role, add octave harmony, fix timing against the original singer bar by bar, and publish on Bilibili.
+Five small tools I use after the melody is already in my Synthesizer V project: check the export for clipping, move echoes and spoken lines to their own tracks, split duets, add octave harmony, line syllables up with the original singer bar by bar, and get a cover ready for Bilibili.
 
 ## What it does
-1. Checks a Synthesizer V export for clipping and writes a copy of the project lowered by just enough dB
-2. Moves echoes and whispered lines to a quieter track and splits a duet into one track per singer
-3. Adds octave harmony to the sections you pick, with the second octave muted for A/B listening
-4. Draws one spectrogram per bar with your notes on top to fix syllable timing and note lengths
-5. Makes 16:9 and 4:3 Bilibili covers and drafts the title, tags, credits and AI disclosure
-6. Writes every change to a new project file and checks it, never overwriting your work
+1. Checks your export for clipping and saves a copy of the project turned down by just enough
+2. Moves echoes and whispered lines to a quieter track, and splits a duet into one track per singer
+3. Adds octave harmony to the sections you pick, one octave up and one down, with one of them muted
+4. Draws a spectrogram for each bar with your notes on top, so you can fix where syllables land
+5. Makes 16:9 and 4:3 Bilibili covers and drafts the title, tags, credits and AI note
+6. Saves every change as a new project file, so your own edits are never overwritten
 
 ## Who it's for
 | Who | What they get | A request to try |
 |---|---|---|
-| Vocal-synth cover makers | A clean, balanced project ready to export | "My SynthV export sounds distorted. Does it clip?" |
-| Creators publishing on Bilibili | Covers in both sizes and a ready-to-paste upload form | "Prepare my cover for Bilibili: title, tags and covers" |
-| People tuning SynthV vocals | Bar-by-bar spectrograms to place syllables like the original singer | "The second verse feels late. Show me bars 34 to 40" |
+| Synthesizer V cover makers | An export that doesn't clip, with the extra tracks sorted out | "My SynthV export sounds distorted. Does it clip?" |
+| People posting covers on Bilibili | Both cover sizes and the upload text, ready to paste | "Get my cover ready for Bilibili: title, tags and covers" |
+| Anyone fixing timing by ear | A picture of each bar to line syllables up with the original | "The second verse feels late. Show me bars 34 to 40" |
 
 ## Description（About this skill）
-Making a Synthesizer V cover doesn't end when the melody is in the project. The export clips, echoes and whispered lines are buried in the lead track, duets need splitting between two voices, the chorus wants harmony, some lines still sit a little off the original singer, and the video needs covers and a properly credited upload. This pack turns each of those chores into one request.
+I make Mandarin covers with Synthesizer V. Once the melody is in the project there's still a pile of small jobs before I can post: the export clips, echoes and whispers are stuck in the lead track, duets need splitting, the chorus could use some harmony, a few lines sit slightly off the original singer, and the video needs covers and credits. These five skills are those jobs, written down so an agent can do them.
 
-### How it works
-Each skill runs a small Python script on files you already have: the .svp project, your exported mix, the separated vocal of the original song, or a 16:9 illustration. Every script writes a new file instead of changing your project, then reads the result back and checks that only the intended things changed (gains only; notes only moved or copied; nothing overlapping).
+Each skill runs a short Python script on files you already have: the .svp project, your exported mix, the separated vocal of the original song, or a 16:9 illustration. The scripts never change your project. They write a new file next to it, read it back and check that only the intended things changed (only gains, only notes moved or copied, nothing overlapping).
 
-### Frameworks & tools
-Synthesizer V Studio projects (.svp), Python with numpy, scipy, soundfile, librosa (pyin pitch tracking), matplotlib, pypinyin and Pillow. No network access, no accounts.
+I kept running into clipped exports, especially after adding harmony, so the clipping check adds your backing tracks to the vocal's envelope and errs on the safe side. On one of my covers it suggested 5 dB, and the re-export peaked at 0.90.
 
-### Why this beats prompting it yourself
-- The clipping estimate adds your backing tracks to the vocal envelope, so the suggested cut is never too small. On a real cover it suggested 5 dB and the re-export peaked at 0.90 with no clipping.
-- Track edits keep every note's exact position, lyric and attributes, and a self-check proves the split adds up to the original.
-- The timing method was shaped on real covers: syllables go on vowel onsets, echoes get their own quieter track, repeated sections follow the chorus you already fixed.
+The timing method came out of fixing my own covers: a syllable goes where its vowel starts, echoes get their own quieter track instead of being muted, and a repeated chorus follows the one you already fixed.
 
-### Use cases
-- Fix a distorted SynthV export before making the video
-- Put the echoes at the ends of lines on a separate track about 5 dB under the lead
-- Split a two-singer song between two voices by the colour-coded lyrics
-- Double the choruses an octave down
-- Line up a verse with the original singer, bar by bar
-- Publish a vocal-synth cover on Bilibili with the right title format and credits
-
-### Known limitations
-- It does not transcribe a song into Synthesizer V; it works on a project you already have.
-- The spectrogram and echo work need the original lead vocal as a separated stem, aligned with the project.
-- Bars are counted in 4/4 from the start of the project.
-- Duet splitting matches Chinese lyrics by pinyin; other languages need the lyrics to match the note syllables as written.
-- Tested on Windows 10/11 with Synthesizer V Studio 2 projects.
+Some limits: it doesn't transcribe songs, it works on a project you already have. The spectrogram and echo work need the original lead vocal as a separated file that lines up with the project. Bars are counted in 4/4 from the start. Duet splitting matches Chinese lyrics by pinyin, so for other languages the lyrics need to match the notes as written. I've only used it on Windows with Synthesizer V Studio 2 projects.
 
 ## Technical details
-Python 3.10+. Packages per skill: clipping fix needs numpy, scipy, soundfile; side tracks needs pypinyin for Chinese lyrics; octave harmony uses the standard library only; spectrogram needs numpy, librosa, matplotlib, soundfile; covers need Pillow. Files written: a new .svp next to the original (or where you say), PNG images for spectrograms, two JPEG covers. Nothing is overwritten. No network calls, no environment variables read, no subprocesses. Duet splitting aligns note syllables to the lyric syllables (pinyin for Chinese) with a sequence matcher; held notes follow the previous syllable.
+Python 3.10 or newer. The clipping check needs numpy, scipy and soundfile; side tracks needs pypinyin for Chinese lyrics; octave harmony only uses the standard library; the spectrogram needs numpy, librosa, matplotlib and soundfile; the covers need Pillow. The scripts write a new .svp next to the original (or wherever you say), PNG spectrograms, or two JPEG covers, and never overwrite anything. They make no network calls, read no environment variables and start no subprocesses. Duet splitting matches note syllables to lyric syllables (pinyin for Chinese) with a sequence matcher, and held notes follow the syllable before them.
 
-## See it in action（作者《PAON》实测）
+## See it in action（作者《PAON》实测，没改）
 **Request:** "I exported my Synthesizer V cover and it sounds a bit distorted in the chorus. Can you check it?"
 
-**Result:**
-
-> ## Summary
-> Your export clips: 5,805 samples between 14.7 s and 197.5 s. I wrote a copy of the project with every track 5 dB lower; after you exported that copy, the second check found no clipping.
->
-> | Check | First export | After the 5 dB cut |
-> | --- | --- | --- |
-> | Clipped samples | 5,805 | 0 |
-> | Peak | 1.00 (clipped) | 0.90 |
->
-> **How the cut was sized**
-> - The backing track alone peaks at 1.095 with its +1.7 dB track gain.
-> - Backing plus the vocal envelope gives a conservative true peak of 1.697.
-> - Bringing that under 0.97 needs 5 dB.
->
-> **Gains in the new project** (written next to the original; only gains changed, self-check passed)
-> - Backing: +1.7 to -3.3 dB
-> - Lead vocal: +3.5 to -1.5 dB
-> - Spoken-word track: -1.5 to -6.5 dB
->
-> **Next steps**
-> - Use the new export for the video.
-> - Bring the loudness back up with a limiter when you make the video, so the upload is not quiet.
+**Result:** 示例里 agent 的回答（Summary + 前后对比表 + 怎么算出 5 dB + 新工程里各轨的增益 + 下一步），数字：5,805 个采样削顶（14.7–197.5 秒），伴奏单独峰值 1.095（轨增益 +1.7 dB），伴奏 + 人声包络的保守峰值 1.697，压到 0.97 以下要 5 dB；伴奏 +1.7 → −3.3、主唱 +3.5 → −1.5、念白 −1.5 → −6.5；重导峰值 0.90、不削顶。
 
 ## Compatibility note
-Requires Python 3.10+ (numpy, scipy, soundfile, librosa, matplotlib, pypinyin or Pillow, depending on the skill) and Synthesizer V Studio projects (.svp). Tested on Windows.
+Needs Python 3.10+ and, depending on the skill, numpy, scipy, soundfile, librosa, matplotlib, pypinyin or Pillow. Works on Synthesizer V Studio project files (.svp). Only tested on Windows so far.
 
 ## Pricing
-Free。Agensi tools（付费工具）一个没加；提交时弹窗问要不要加，选了「Continue without tools」。
+Free。Agensi tools（买家按次付费的工具）一个没加；提交、保存时弹窗都选「Continue without tools」。
 
-## Categories（最多 3 个；网站没有音乐类，选最接近的）
-1. Image & Video（主分类）
-2. Social Media
-3. Workflow Automation
-
-## Tags
-image, social-media, automation（这三个是选分类后网站自动加的）, bilibili, synthesizer-v, vocal-synth, cover, publishing, chinese, synthv, mixing, clipping, harmony, chorus, duet, spectrogram
-
-## Use cases（只用于搜索，不在页面上单独显示）
-- Fix distorted exports by lowering all track gains at once
-- Align vocal timing to an original singer using visual spectrograms
-- Publish a vocal-synth cover on Bilibili with the right title format and credits
-- Split a two-singer song into one track per singer
-- Put the echoes at the ends of lines on a separate, quieter track
-
-## Requires
-Python, Synthesizer V Studio
+## Categories / Tags / Use cases
+- 分类：Image & Video（主）、Social Media、Workflow Automation（网站没有音乐类）
+- 标签：image, social-media, automation（选分类后网站自动加的）, bilibili, synthesizer-v, vocal-synth, cover, publishing, chinese, synthv, mixing, clipping, harmony, chorus, duet, spectrogram
+- 使用场景（只用于搜索）：Fix distorted exports by lowering all track gains at once / Align vocal timing to an original singer using visual spectrograms / Publish a vocal-synth cover on Bilibili with the right title format and credits / Split a two-singer song into one track per singer / Put the echoes at the ends of lines on a separate, quieter track
 
 ## Permissions
 - 网站从 ZIP 自动识别：Terminal、Read、Write 开；Browser、Network、Env 关。
-- Notes：Runs the included Python scripts in a terminal. Reads only the files you point it to (the .svp project, your exported mix, a vocal stem, an image) and writes new files next to them; it never overwrites. No network access and no environment variables. The Bilibili skill can guide your agent through the upload page if your agent has a browser; the scripts themselves never use one.
+- Notes：It runs the Python scripts that come with it. They only read the files you point them to (the .svp, your mix, a vocal file, a picture) and write new files next to them, never over them. No network, no environment variables. The Bilibili skill can walk your agent through the upload page if your agent has a browser; the scripts themselves never open one.
 
-## Known limitations（Extra Details 一栏）
-Doesn't transcribe a song into Synthesizer V; it works on a project you already have. The spectrogram timing work needs the original singer's lead vocal as a separated audio file, lined up with the project. Bars are counted in 4/4 from the project start. Duet splitting matches Chinese lyrics by pinyin; other languages need the lyrics to match the note syllables as written. Timing edits are made by your agent from the images, so listen to the result. Tested on Windows 10/11 with Synthesizer V Studio 2 projects.
+## Known limitations
+It doesn't transcribe songs; it works on a project you already have. The spectrogram and echo work need the original lead vocal as a separated file that lines up with the project. Bars are counted in 4/4 from the start. Duet splitting matches Chinese lyrics by pinyin. Timing edits are made by your agent from the pictures, so listen to the result. Only tested on Windows 10/11 with Synthesizer V Studio 2 projects.
 
 ## FAQ
-**What specific parts of the music production process does this skill help with?**
-The steps after the melody is already in your Synthesizer V project: checking an export for clipping and lowering every track by just enough, moving echoes and whispered lines to a quieter track, splitting a duet into one track per singer, adding octave harmony to the sections you pick, lining up syllables and note lengths with the original singer one bar at a time, and preparing the covers and upload text for Bilibili. It doesn't transcribe a song into Synthesizer V.
+**What does it actually do?**
+The jobs after the melody is already in your Synthesizer V project: checking the export for clipping, moving echoes and whispers to a quieter track, splitting duets, adding octave harmony, lining syllables up with the original singer bar by bar, and getting covers and upload text ready for Bilibili. It doesn't transcribe songs.
 
-**What files do I need to provide to get started?**
-Always your Synthesizer V project (.svp). The clipping check also needs the mix you exported (.wav). The spectrogram timing work needs the original singer's lead vocal as a separated audio file, lined up with the project. Splitting a duet needs the sung lyric lines and which singer sings each one. The Bilibili covers need one 16:9 illustration.
+**What do I need to have?**
+Your .svp project. For the clipping check, also the mix you exported. For the spectrograms, the original singer's vocal separated out and lined up with the project. For duet splitting, the lyrics with who sings which line. For the covers, one 16:9 picture.
 
-**What kind of files will I receive after the skill runs?**
-A new .svp next to your original for every project change; your original is never overwritten. The timing skill writes one PNG spectrogram per bar, and the Bilibili skill writes two JPEG covers (16:9 at 1920x1080 and 4:3 at 1440x1080). The title, tags, description and credits come as text in the chat, ready to paste.
+**What do I get back?**
+Only new files: a new .svp next to yours for any change to the project, one PNG spectrogram per bar, and two JPEG covers (1920x1080 and 1440x1080). The title, tags and credits come back as text in the chat.
 
-**Can this skill automatically upload my video to Bilibili for me?**
-No. You upload with your own account and click the final publish button yourself. The skill makes the covers and drafts the title, tags, description, credits and AI-content declaration, and shows you the draft first. If your agent can use a browser, it can help fill in the upload form while you watch.
+**Will it upload to Bilibili for me?**
+No. You log in and press publish yourself. It makes the covers and drafts the text first, and if your agent can use a browser it can help fill in the form while you watch.
 
-**How should I tell my AI agent to use these tools?**
-Ask in plain words, in English or Chinese, for example: "Check my export for clipping", "Put the echoes in the second verse on their own quieter track", "Add octave harmony to the choruses", "Show me bars 34 to 40 against the original singer" or "Prepare my Bilibili upload". The agent picks the matching skill and asks for any file it still needs.
+**How do I ask for things?**
+Just say what you want, in English or Chinese, for example "check my export for clipping", "put the echoes in verse two on their own track", "add octave harmony to the choruses" or "show me bars 34 to 40 against the original".
 
-**How does it help me fix the timing of my vocals?**
-For each bar it draws the spectrogram and pitch line of the original singer's vocal, with your project's notes on top on a 16th-note grid. Syllables go where the original's vowels start, note lengths follow how long each vowel is held, and quiet echoes at line ends show up clearly so they can go on their own track. Your agent makes the edits in a new project version and lists anything it is unsure about for you to check by ear.
+**How does the timing part work?**
+For each bar it draws the original singer's spectrogram and pitch, with your notes on top. Syllables go where the vowels start and notes stretch to match how long they're held. Echoes at the ends of lines are easy to spot, so they can go on their own track. Your agent makes the edits in a new project and lists anything it isn't sure about, so you can check by ear.
 
-**Does it need the internet or an account?**
-No. The scripts work only on the local files you give them and make no network calls.
+**Does it need internet or an account?**
+No. It only works on local files and never goes online.
 
 **Which agents can use it?**
-Any agent that supports SKILL.md skills and can run Python 3.10+ scripts, such as Claude Code. Each skill lists the Python packages it needs.
-
-## 改过的自动填写（提交前对过脚本）
-- **使用场景**：「Prepare professional Bilibili credits and covers in seconds」太夸张 → 改成平实说法；「Split a single-track vocal project into a multi-singer duet track」→「Split a two-singer song into one track per singer」；另加一条回声轨。
-- **FAQ**：自动生成的 6 条答案照脚本实际行为重写（原来有「自动修节奏」、上传那条答非所问、混进 Python 依赖）；另加两条（要不要联网 / 账号、哪些 agent 能用）。
-- **Known limitations**：原来写「提供一个脚本让你批准」，没有这回事 → 换成实际限制。
-- **权限 Notes**：原来空着，补上。
+Anything that reads SKILL.md skills and can run Python 3.10+, Claude Code for example.

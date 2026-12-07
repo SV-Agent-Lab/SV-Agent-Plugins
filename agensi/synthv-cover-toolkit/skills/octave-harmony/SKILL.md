@@ -2,7 +2,7 @@
 name: synthv-octave-harmony
 description: Adds octave harmony to chosen sections of a Synthesizer V (SynthV) project. The main melody is copied one octave below and one octave above onto two new tracks, one on and one muted for A/B listening, a few dB under the lead. Use when the user asks to "add harmony to the chorus", "加和声，副歌段", "double the chorus an octave down", or wants a quick fuller chorus in a cover.
 summary: Copies the lead melody an octave below and above for the sections you choose, as two new tracks (one muted to compare), without changing the original.
-version: 1.0.0
+version: 1.0.1
 tags: [synthesizer-v, synthv, harmony, vocal-synth, cover, chorus]
 ---
 

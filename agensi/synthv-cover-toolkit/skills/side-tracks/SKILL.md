@@ -2,7 +2,7 @@
 name: synthv-side-tracks
 description: Splits and adds tracks in a Synthesizer V (SynthV) cover project without touching the original notes. It can split a duet into one track per singer by the roles marked in the lyrics, move echoes or layered whispered lines to a quieter track, or add measured spoken-word notes as a new track. Use when the user says things like "put the echoes on their own track, a bit quieter", "split this duet between two voices", "add the whispered lines", "按角色拆两条轨", "回声单独一轨、小一点", "念白放进去".
 summary: Moves echoes and spoken lines to their own quieter track, splits duets by role, and adds measured notes, always writing a new .svp and checking it.
-version: 1.0.0
+version: 1.0.1
 tags: [synthesizer-v, synthv, vocal-synth, cover, duet, arrangement]
 ---
 

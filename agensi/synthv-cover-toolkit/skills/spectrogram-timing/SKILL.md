@@ -2,7 +2,7 @@
 name: synthv-spectrogram-timing
 description: Fixes note lengths, syllable placement and rhythm in a Synthesizer V (SynthV) cover by looking at the original singer one bar at a time. For each bar it draws the original vocal's spectrogram, pitch line and the project's notes on a 16th-note grid, then guides precise edits in a new project version. Use when the user says the timing, note lengths or syllable placement are off, "字长 / 吐字 / 节拍不对", "按原唱对齐", "用语谱图看", or wants a line to sit like the original.
 summary: One spectrogram per bar with your SynthV notes on top, plus a proven checklist for moving syllables to vowel onsets, fixing lengths and spotting echoes.
-version: 1.0.0
+version: 1.0.1
 tags: [synthesizer-v, synthv, tuning, timing, spectrogram, vocal-synth, cover]
 ---
 
